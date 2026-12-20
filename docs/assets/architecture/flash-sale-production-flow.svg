@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1250" viewBox="0 0 1800 1250" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">FLASHDROP 高并发秒杀流量分流与最终一致性架构</title>
+  <desc id="flow-desc">生产演进目标方案：海量请求经 CDN、WAF 与网关分流，进入无状态秒杀入口服务；Redis Lua 原子预扣并把预占事件写入 Stream；Relay 落 MySQL 消息对账表后发布 MQ；订单消费者通过 MySQL 库存表条件更新、订单表唯一约束和消息对账表幂等事务落单；失败由重试、死信、超时关单与对账补偿闭环处理。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf5e9"/><stop offset=".55" stop-color="#f6efe2"/><stop offset="1" stop-color="#efe3d1"/></linearGradient>
+    <linearGradient id="darkBand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12372e"/><stop offset=".55" stop-color="#1b493c"/><stop offset="1" stop-color="#143a30"/></linearGradient>
+    <linearGradient id="redisHead" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d94d3d"/><stop offset="1" stop-color="#ec8a4a"/></linearGradient>
+    <linearGradient id="mysqlHead" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f6a8a"/><stop offset="1" stop-color="#2d8f9b"/></linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="12" stdDeviation="17" flood-color="#233426" flood-opacity=".12"/></filter>
+    <filter id="itemShadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#233426" flood-opacity=".07"/></filter>
+    <marker id="arrowInk" viewBox="0 0 12 12" refX="9.6" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1.5 L10.2 6 L1 10.5 Z" fill="#153a30"/></marker>
+    <marker id="arrowGold" viewBox="0 0 12 12" refX="9.6" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 L10.2 6 L1 10.5 Z" fill="#f0b657"/></marker>
+    <style>
+      .zh { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif; }
+      .serif { font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, "Times New Roman", serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .container { fill: #fffaf1; stroke: #d6cbb8; stroke-width: 1.4; filter: url(#shadow); }
+      .item { fill: #fffdf8; stroke: #e2d8c7; stroke-width: 1.2; filter: url(#itemShadow); }
+      .itemWarm { fill: #fff6e4; stroke: #ecd5ae; stroke-width: 1.2; }
+      .colTitle { font: 700 20px "Songti SC", "STSong", "Noto Serif SC", Georgia, serif; fill: #153a30; }
+      .colSub { font: 12px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #71847d; }
+      .itemTitle { font: 700 15px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #153a30; }
+      .itemTitleSm { font: 700 14px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #153a30; }
+      .body { font: 12.4px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #456158; }
+      .bodySm { font: 11.8px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #456158; }
+      .code { font: 11.3px Consolas, "Cascadia Mono", monospace; fill: #28584b; }
+      .obsTitle { font: 700 15px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #ffe1a7; }
+      .obsBody { font: 12.2px "Microsoft YaHei", "PingFang SC", sans-serif; fill: rgba(248, 239, 223, 0.84); }
+      .obsSm { font: 11.5px "Microsoft YaHei", "PingFang SC", sans-serif; fill: rgba(248, 239, 223, 0.72); }
+      .pillText { font: 700 12px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1250" fill="url(#bg)"/>
+  <circle cx="1735" cy="20" r="270" fill="#f0b657" opacity=".15"/>
+  <circle cx="15" cy="1210" r="290" fill="#cfe1d4" opacity=".34"/>
+  <circle cx="1720" cy="1200" r="190" fill="#ec6a3b" opacity=".08"/>
+
+  <!-- Header -->
+  <rect x="50" y="38" width="64" height="64" rx="18" fill="#153a30"/>
+  <text x="82" y="82" text-anchor="middle" class="serif" font-size="34" font-weight="700" fill="#f0b657">闪</text>
+  <text x="134" y="74" class="serif" font-size="31" font-weight="700" fill="#153a30">高并发秒杀 · 流量分流与最终一致性架构</text>
+  <text x="134" y="104" class="zh" font-size="14.5" fill="#456158">生产演进目标方案（设计，未部署）· 从入口削峰、Redis 资格预扣到 MQ 与 MySQL 最终真相</text>
+  <rect x="1370" y="52" width="380" height="42" rx="21" fill="#fae3de" stroke="#e3b2a8"/>
+  <circle cx="1394" cy="73" r="5" fill="#b94532"/>
+  <text x="1560" y="78" text-anchor="middle" class="pillText" fill="#943b2e">设计稿 · 当前仓库实际运行为单机 SQLite 参考版</text>
+
+  <!-- Column containers -->
+  <rect x="40" y="160" width="220" height="650" rx="26" class="container"/>
+  <rect x="58" y="160" width="68" height="6" rx="3" fill="#e0a03d"/>
+  <text x="58" y="195" class="colTitle">① 入口分流</text>
+  <text x="58" y="217" class="colSub">把无效流量挡在核心之外</text>
+
+  <rect x="295" y="160" width="235" height="650" rx="26" class="container"/>
+  <rect x="313" y="160" width="68" height="6" rx="3" fill="#ec6a3b"/>
+  <text x="313" y="195" class="colTitle">② 秒杀入口服务</text>
+  <text x="313" y="217" class="colSub">无状态多副本 · 不直连 MySQL</text>
+
+  <rect x="565" y="160" width="330" height="650" rx="26" fill="#fff8ee" stroke="#edc9a8" stroke-width="1.6" filter="url(#shadow)"/>
+  <rect x="583" y="160" width="82" height="6" rx="3" fill="url(#redisHead)"/>
+  <text x="583" y="195" class="colTitle">③ Redis 资格裁决层</text>
+  <text x="583" y="217" class="colSub">{saleId} 同 Cluster slot · 只裁决资格</text>
+
+  <rect x="930" y="160" width="320" height="650" rx="26" class="container"/>
+  <rect x="948" y="160" width="82" height="6" rx="3" fill="#8b6bb3"/>
+  <text x="948" y="195" class="colTitle">④ 可靠投递 / MQ</text>
+  <text x="948" y="217" class="colSub">至少一次投递 + 幂等消费 = 至多一次效果</text>
+
+  <rect x="1285" y="160" width="475" height="650" rx="26" class="container"/>
+  <rect x="1303" y="160" width="82" height="6" rx="3" fill="url(#mysqlHead)"/>
+  <text x="1303" y="195" class="colTitle">⑤ 订单消费者 + MySQL</text>
+  <text x="1303" y="217" class="colSub">只处理预占成功者 · 数据库是库存/订单/资金最终真相</text>
+
+  <!-- A items -->
+  <rect x="58" y="240" width="184" height="94" rx="16" class="item"/>
+  <text x="74" y="269" class="itemTitle">海量买家请求</text>
+  <text x="74" y="292" class="bodySm">秒杀窗口集中到达</text>
+  <text x="74" y="311" class="bodySm">页面倒计时 / 售罄态</text>
+
+  <rect x="58" y="350" width="184" height="116" rx="16" class="item"/>
+  <text x="74" y="379" class="itemTitle">CDN 静态活动页</text>
+  <text x="74" y="402" class="bodySm">商品图 · 活动快照</text>
+  <text x="74" y="422" class="bodySm">读请求不回源交易服务</text>
+  <text x="74" y="442" class="bodySm">允许秒级旧值，仅展示</text>
+
+  <rect x="58" y="482" width="184" height="132" rx="16" class="item"/>
+  <text x="74" y="511" class="itemTitleSm">WAF + API 网关</text>
+  <text x="74" y="534" class="bodySm">鉴权 · IP/用户/活动限流</text>
+  <text x="74" y="554" class="bodySm">等待室签名令牌 / 排队</text>
+  <text x="74" y="574" class="bodySm">超限快速 429 / 排队中</text>
+  <text x="74" y="594" class="bodySm">读流量与写流量隔离</text>
+
+  <rect x="58" y="630" width="184" height="112" rx="16" class="itemWarm"/>
+  <text x="74" y="659" class="itemTitleSm">无效流量直接拒绝</text>
+  <text x="74" y="682" class="bodySm">未登录 / 非活动 / 重复点击</text>
+  <text x="74" y="702" class="bodySm">恶意外挂 / 脚本刷接口</text>
+  <text x="74" y="722" class="bodySm">不进入 Redis 预扣与 MQ</text>
+
+  <!-- B items -->
+  <rect x="313" y="240" width="199" height="86" rx="16" class="item"/>
+  <text x="329" y="269" class="itemTitleSm">令牌与版本校验</text>
+  <text x="329" y="292" class="bodySm">活动窗口 · 签名令牌</text>
+  <text x="329" y="311" class="bodySm">活动快照 version 校验</text>
+
+  <rect x="313" y="340" width="199" height="108" rx="16" class="item"/>
+  <text x="329" y="369" class="itemTitleSm">Redis Lua 预扣</text>
+  <text x="329" y="392" class="bodySm">EVALSHA 单次原子裁决</text>
+  <text x="329" y="412" class="bodySm">接流量期间不查/不写 MySQL</text>
+  <text x="329" y="432" class="code">OK / SOLD_OUT / LIMITED</text>
+
+  <rect x="313" y="462" width="199" height="112" rx="16" class="item"/>
+  <text x="329" y="491" class="itemTitleSm">原子写入 Stream</text>
+  <text x="329" y="514" class="bodySm">仅预占成功才 XADD 事件</text>
+  <text x="329" y="534" class="bodySm">预占与事件日志同一 Lua 原子</text>
+  <text x="329" y="554" class="bodySm">返回：已受理 / 处理中</text>
+
+  <rect x="313" y="588" width="199" height="154" rx="16" class="itemWarm"/>
+  <text x="329" y="617" class="itemTitleSm">返回与背压</text>
+  <text x="329" y="640" class="bodySm">立即返回业务状态，不阻塞等待落单</text>
+  <text x="329" y="660" class="bodySm">Redis 故障 / MQ 堆积 → 暂停或</text>
+  <text x="329" y="680" class="bodySm">快速失败，绝不无保护直压 MySQL</text>
+  <text x="329" y="700" class="bodySm">成功响应只说“已预占/处理中”</text>
+  <text x="329" y="720" class="bodySm">正式订单以 DB 查询为准</text>
+
+  <!-- C items -->
+  <rect x="583" y="240" width="294" height="82" rx="16" class="item"/>
+  <text x="599" y="268" class="itemTitleSm">meta Hash · 活动预热门控</text>
+  <text x="599" y="291" class="code">status · startsAt · endsAt · version</text>
+  <text x="599" y="310" class="code">perUserLimit · priceCents · totalStock</text>
+
+  <rect x="583" y="334" width="294" height="88" rx="16" class="item"/>
+  <text x="599" y="362" class="itemTitleSm">stock / bought</text>
+  <text x="599" y="385" class="code">stock：可分配库存余额</text>
+  <text x="599" y="405" class="code">bought：userId → 已占资格数</text>
+
+  <rect x="583" y="434" width="294" height="88" rx="16" class="item"/>
+  <text x="599" y="462" class="itemTitleSm">idem Hash · 幂等表</text>
+  <text x="599" y="485" class="code">userId:idemKey → reservationId|qty</text>
+  <text x="599" y="505" class="bodySm">同键同参数重放；同键不同参数冲突</text>
+
+  <rect x="583" y="534" width="294" height="86" rx="16" class="item"/>
+  <text x="599" y="562" class="itemTitleSm">reservations Stream</text>
+  <text x="599" y="585" class="code">RESERVED 事件：messageId / saleId / userId</text>
+  <text x="599" y="604" class="code">idemKey / qty / price / version / ts</text>
+
+  <rect x="583" y="632" width="294" height="106" rx="16" class="itemWarm"/>
+  <text x="599" y="660" class="itemTitleSm">原子脚本与治理</text>
+  <text x="599" y="683" class="bodySm">幂等 → 限购 → 库存 → DECRBY → HINCRBY</text>
+  <text x="599" y="702" class="bodySm">→ HSET idem → XADD（同一脚本）</text>
+  <text x="599" y="722" class="bodySm">预热 · 暂停开关 · TTL · 版本审计</text>
+
+  <!-- D items -->
+  <rect x="948" y="240" width="284" height="96" rx="16" class="item"/>
+  <text x="964" y="268" class="itemTitleSm">Relay 消费组</text>
+  <text x="964" y="291" class="code">XREADGROUP … reservations</text>
+  <text x="964" y="312" class="bodySm">读取 RESERVED 事件，支持 pending 重读</text>
+
+  <rect x="948" y="350" width="284" height="96" rx="16" class="item"/>
+  <text x="964" y="378" class="itemTitleSm">先落 MySQL 对账台账</text>
+  <text x="964" y="401" class="code">INSERT reconcile(state=INIT)</text>
+  <text x="964" y="422" class="bodySm">UNIQUE(message_id) 防重复路由与重发</text>
+
+  <rect x="948" y="460" width="284" height="116" rx="16" class="itemWarm"/>
+  <text x="964" y="488" class="itemTitleSm">发布 MQ 消息</text>
+  <text x="964" y="511" class="code">topic: flashdrop.reserve.v1</text>
+  <text x="964" y="531" class="bodySm">key = saleId，同活动分区有序</text>
+  <text x="964" y="551" class="bodySm">Broker ACK → state=PUBLISHED → XACK</text>
+
+  <rect x="948" y="590" width="284" height="152" rx="16" class="item"/>
+  <text x="964" y="618" class="itemTitleSm">重试与背压</text>
+  <text x="964" y="641" class="bodySm">投递失败：重试 / 对账唤醒；重复投递安全</text>
+  <text x="964" y="661" class="bodySm">消费失败：重试主题 → 死信队列 DLQ</text>
+  <text x="964" y="681" class="bodySm">Lag / 未决预占超阈值 → 暂停入口预扣</text>
+  <text x="964" y="701" class="bodySm">Publish ACK 丢失 → 允许重发，由 messageId</text>
+  <text x="964" y="721" class="bodySm">在消费者侧幂等去重</text>
+
+  <!-- E items -->
+  <rect x="1303" y="240" width="439" height="104" rx="16" class="item"/>
+  <text x="1321" y="268" class="itemTitleSm">订单消费者 · 多副本 / 按活动分区</text>
+  <text x="1321" y="291" class="bodySm">消费 MQ → 按 messageId 幂等 → 单事务写库存、订单、对账表</text>
+  <text x="1321" y="311" class="bodySm">提交成功后才 ACK；进程崩溃/超时由重投自动恢复</text>
+  <text x="1321" y="331" class="bodySm">同活动串行化热点，库存不足则回滚并补偿预占</text>
+
+  <rect x="1303" y="356" width="439" height="146" rx="16" class="itemWarm"/>
+  <text x="1321" y="384" class="itemTitleSm">flash_sale_stock · MySQL 库存表</text>
+  <text x="1321" y="407" class="code">total_stock · locked_stock · sold_stock</text>
+  <text x="1321" y="427" class="code">available_stock = total − locked − sold（生成列）</text>
+  <text x="1321" y="450" class="code">UPDATE flash_sale_stock SET locked_stock = locked_stock + ?</text>
+  <text x="1321" y="469" class="code">WHERE flash_sale_id = ? AND total_stock − locked_stock − sold_stock &gt;= ?;</text>
+  <text x="1321" y="491" class="bodySm">影响 0 行 = 库存不足，禁止负库存；CHECK 兜底</text>
+
+  <rect x="1303" y="514" width="439" height="106" rx="16" class="item"/>
+  <text x="1321" y="542" class="itemTitleSm">flash_sale_order · MySQL 订单表</text>
+  <text x="1321" y="565" class="code">UNIQUE(flash_sale_id, user_id)      一人一单</text>
+  <text x="1321" y="585" class="code">UNIQUE(user_id, idem_key)           业务幂等</text>
+  <text x="1321" y="605" class="code">UNIQUE(order_no) · CHECK 金额 = 数量 × 单价</text>
+
+  <rect x="1303" y="632" width="439" height="110" rx="16" class="item"/>
+  <text x="1321" y="660" class="itemTitleSm">flash_sale_message_reconcile · 消息对账表</text>
+  <text x="1321" y="683" class="code">INIT → PUBLISHED → CONSUMED → ORDER_CREATED</text>
+  <text x="1321" y="703" class="code">→ PAID / EXPIRED → RELEASED · 失败进 DLQ</text>
+  <text x="1321" y="723" class="bodySm">记录 MQ offset · message_id · retry_count · last_error · order_no</text>
+
+  <!-- Main arrows -->
+  <line x1="260" y1="475" x2="293" y2="475" stroke="#153a30" stroke-width="3.2" marker-end="url(#arrowInk)"/>
+  <text x="276" y="459" text-anchor="middle" class="zh" font-size="10" font-weight="700" fill="#456158">写</text>
+  <line x1="530" y1="475" x2="563" y2="475" stroke="#153a30" stroke-width="3.2" marker-end="url(#arrowInk)"/>
+  <text x="546" y="459" text-anchor="middle" class="zh" font-size="10" font-weight="700" fill="#456158">Lua</text>
+  <line x1="895" y1="475" x2="928" y2="475" stroke="#153a30" stroke-width="3.2" marker-end="url(#arrowInk)"/>
+  <text x="911" y="459" text-anchor="middle" class="zh" font-size="9.5" font-weight="700" fill="#456158">事件</text>
+  <line x1="1250" y1="475" x2="1283" y2="475" stroke="#153a30" stroke-width="3.2" marker-end="url(#arrowInk)"/>
+  <text x="1266" y="459" text-anchor="middle" class="zh" font-size="10" font-weight="700" fill="#456158">MQ</text>
+
+  <!-- Main-to-observability arrows -->
+  <line x1="730" y1="843" x2="730" y2="813" stroke="#f0b657" stroke-width="3" marker-end="url(#arrowGold)"/>
+  <text x="744" y="833" class="zh" font-size="11.5" font-weight="600" fill="#456158">Redis 幂等回补资格/库存</text>
+  <line x1="1520" y1="810" x2="1520" y2="840" stroke="#f0b657" stroke-width="3" marker-end="url(#arrowGold)"/>
+  <text x="1536" y="832" class="zh" font-size="11.5" font-weight="600" fill="#456158">提交状态 / 释放流水 / 对账数据</text>
+
+  <!-- Bottom band -->
+  <rect x="40" y="845" width="1720" height="355" rx="28" fill="url(#darkBand)" filter="url(#shadow)"/>
+  <circle cx="1690" cy="890" r="155" fill="#f0b657" opacity=".07"/>
+  <text x="78" y="892" class="serif" font-size="24" font-weight="700" fill="#fff6e6">失败补偿、对账与上线门禁</text>
+  <text x="78" y="917" class="zh" font-size="13" fill="#d8d0bf" fill-opacity="0.78">高可用不是所有请求都成功，而是过载或故障时可以拒绝、重试、补偿、对账，最终不超卖、不丢单、可解释</text>
+  <rect x="1345" y="868" width="375" height="36" rx="18" fill="#ffffff" fill-opacity="0.08" stroke="#fff6e6" stroke-opacity="0.18"/>
+  <circle cx="1369" cy="886" r="5" fill="#66d2a3"/>
+  <text x="1542" y="891" text-anchor="middle" class="zh" font-size="12" font-weight="600" fill="#b8e9d3">MySQL = 最终真相 · Redis = 资格预扣加速层</text>
+
+  <!-- 4 cards -->
+  <rect x="70" y="944" width="400" height="146" rx="17" fill="#ffffff" fill-opacity="0.065" stroke="#fff6e6" stroke-opacity="0.15"/>
+  <text x="88" y="975" class="obsTitle">支付回调 · 幂等状态迁移</text>
+  <text x="88" y="1001" class="obsBody">条件更新：PENDING_PAYMENT → PAID</text>
+  <text x="88" y="1023" class="obsBody">同一事务：locked_stock −qty → sold_stock +qty</text>
+  <text x="88" y="1045" class="obsBody">重复回调返回原回执；已过期订单禁止支付</text>
+  <text x="88" y="1067" class="obsSm">回调乱序 / 延迟：幂等键 + 状态条件 + 主动查单</text>
+
+  <rect x="490" y="944" width="400" height="146" rx="17" fill="#ffffff" fill-opacity="0.065" stroke="#fff6e6" stroke-opacity="0.15"/>
+  <text x="508" y="975" class="obsTitle">超时关单 · 延迟消息 + 扫描</text>
+  <text x="508" y="1001" class="obsBody">确认未支付 → 条件更新 PENDING → EXPIRED</text>
+  <text x="508" y="1023" class="obsBody">同事务归还 locked_stock，并写释放流水</text>
+  <text x="508" y="1045" class="obsBody">Redis 幂等 release Lua：回补不超 total</text>
+  <text x="508" y="1067" class="obsSm">同活动同一资格不重复释放；支付 / 关单只成功一个</text>
+
+  <rect x="910" y="944" width="400" height="146" rx="17" fill="#ffffff" fill-opacity="0.065" stroke="#fff6e6" stroke-opacity="0.15"/>
+  <text x="928" y="975" class="obsTitle">对账任务 · 定时 + 实时指标</text>
+  <text x="928" y="1001" class="obsBody">比较 Redis 预占、MySQL 对账表、订单与库存</text>
+  <text x="928" y="1023" class="obsBody">PUBLISHED / CONSUMED 滞留超阈值 → 重投</text>
+  <text x="928" y="1045" class="obsBody">已预占未落库、已扣库存无订单 → 补偿 / DLQ</text>
+  <text x="928" y="1067" class="obsSm">差异 &gt; 0 立即告警；必要时自动暂停活动预扣</text>
+
+  <rect x="1330" y="944" width="400" height="146" rx="17" fill="#ffffff" fill-opacity="0.065" stroke="#fff6e6" stroke-opacity="0.15"/>
+  <text x="1348" y="975" class="obsTitle">不变量与上线门禁</text>
+  <text x="1348" y="1001" class="obsBody">成功订单数 ≤ 总库存；DB 库存永不为负</text>
+  <text x="1348" y="1023" class="obsBody">同用户同活动订单 ≤ 1；幂等重放不新增</text>
+  <text x="1348" y="1045" class="obsBody">reconcile_gap = 0 · stock_gap = 0 · DLQ 清零</text>
+  <text x="1348" y="1067" class="obsSm">无法对账 / Redis 故障无降级 → 禁止上线</text>
+
+  <!-- Observability funnel -->
+  <rect x="70" y="1108" width="1660" height="68" rx="16" fill="#0b2a22" fill-opacity="0.46" stroke="#fff6e6" stroke-opacity="0.12"/>
+  <text x="90" y="1136" class="zh" font-size="12.5" font-weight="700" fill="#ffe1a7">观测漏斗（目标指标，当前单机应用未全部导出）</text>
+  <text x="90" y="1160" class="obsBody">入口 QPS / 429  →  网关放行  →  Redis OK / SOLD_OUT / REPLAY / LIMITED  →  Stream pending  →  MQ Lag  →  消费成功 / 重试 / DLQ  →  订单 / 支付 / 过期  →  库存恒等式与对账差异</text>
+
+  <text x="900" y="1231" text-anchor="middle" class="zh" font-size="12.5" fill="#71847d">说明：本图是生产演进目标设计，不表示当前仓库已部署 Redis / MQ / MySQL 集群；当前可运行实现为 Fastify + SQLite WAL，详见 README「当前代码对位」。</text>
+</svg>

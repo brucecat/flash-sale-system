@@ -17,6 +17,7 @@
     "test:e2e": "node scripts/e2e.mjs",
     "capture:manual": "node scripts/capture-manual.mjs",
     "render:architecture": "node scripts/render-architecture.mjs",
+    "render:flash-sale-diagrams": "node scripts/render-high-concurrency-diagrams.mjs",
     "db:reset": "tsx server/scripts/reset-db.ts"
   },
   "dependencies": {

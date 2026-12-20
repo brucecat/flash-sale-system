@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1250" viewBox="0 0 1800 1250" role="img" aria-labelledby="model-title model-desc">
+  <title id="model-title">FLASHDROP 高并发秒杀 MySQL 库存表、订单表与消息对账表模型</title>
+  <desc id="model-desc">生产演进目标方案：展示 flash_sale_stock 库存表、flash_sale_order 订单表、flash_sale_message_reconcile 消息对账表的字段、唯一约束、条件更新、消息对账状态机以及消费者幂等事务与对账口径。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf5e9"/><stop offset=".55" stop-color="#f6efe2"/><stop offset="1" stop-color="#efe3d1"/></linearGradient>
+    <linearGradient id="darkBand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12372e"/><stop offset=".55" stop-color="#1b493c"/><stop offset="1" stop-color="#143a30"/></linearGradient>
+    <linearGradient id="stockHead" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#194c3e"/><stop offset="1" stop-color="#2a725f"/></linearGradient>
+    <linearGradient id="orderHead" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#254f68"/><stop offset="1" stop-color="#377a90"/></linearGradient>
+    <linearGradient id="msgHead" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#493768"/><stop offset="1" stop-color="#6b5391"/></linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="11" stdDeviation="16" flood-color="#233426" flood-opacity=".12"/></filter>
+    <filter id="itemShadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#233426" flood-opacity=".08"/></filter>
+    <marker id="arrowInk" viewBox="0 0 12 12" refX="9.6" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1.5 L10.2 6 L1 10.5 Z" fill="#153a30"/></marker>
+    <marker id="arrowPurple" viewBox="0 0 12 12" refX="9.6" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 L10.2 6 L1 10.5 Z" fill="#795d98"/></marker>
+    <marker id="arrowRed" viewBox="0 0 12 12" refX="9.6" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 L10.2 6 L1 10.5 Z" fill="#b45845"/></marker>
+    <marker id="arrowBlue" viewBox="0 0 12 12" refX="9.6" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 L10.2 6 L1 10.5 Z" fill="#2f7e93"/></marker>
+    <style>
+      .zh { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif; }
+      .serif { font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, "Times New Roman", serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .card { fill: #fffaf1; stroke: #d6cbb8; stroke-width: 1.4; filter: url(#shadow); }
+      .field { font: 700 13px Consolas, "Cascadia Mono", monospace; fill: #153a30; }
+      .type { font: 12px Consolas, "Cascadia Mono", monospace; fill: #566d65; }
+      .section { font: 700 13px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #b8552c; }
+      .rule { font: 12.3px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #456158; }
+      .code { font: 11.7px Consolas, "Cascadia Mono", monospace; fill: #28584b; }
+      .nodeLabel { font: 700 12px Consolas, "Cascadia Mono", monospace; }
+      .obsTitle { font: 700 14px "Microsoft YaHei", "PingFang SC", sans-serif; fill: #ffe1a7; }
+      .obsBody { font: 12px "Microsoft YaHei", "PingFang SC", sans-serif; fill: rgba(248, 239, 223, 0.86); }
+      .obsCode { font: 11.6px Consolas, "Cascadia Mono", monospace; fill: #d6e9dd; }
+      .obsSm { font: 11.4px "Microsoft YaHei", "PingFang SC", sans-serif; fill: rgba(248, 239, 223, 0.7); }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1250" fill="url(#bg)"/>
+  <circle cx="1740" cy="20" r="260" fill="#f0b657" opacity=".15"/>
+  <circle cx="15" cy="1210" r="280" fill="#cfe1d4" opacity=".32"/>
+  <circle cx="1730" cy="1210" r="190" fill="#ec6a3b" opacity=".08"/>
+
+  <!-- Header -->
+  <rect x="50" y="38" width="64" height="64" rx="18" fill="#153a30"/>
+  <text x="82" y="82" text-anchor="middle" class="serif" font-size="34" font-weight="700" fill="#f0b657">闪</text>
+  <text x="134" y="74" class="serif" font-size="31" font-weight="700" fill="#153a30">高并发秒杀 · MySQL 库存、消息对账与补偿模型</text>
+  <text x="134" y="104" class="zh" font-size="14.5" fill="#456158">生产演进目标方案（设计，未部署）· 表结构、事务边界、状态机与对账口径</text>
+  <rect x="1380" y="52" width="370" height="42" rx="21" fill="#fae3de" stroke="#e3b2a8"/>
+  <circle cx="1404" cy="73" r="5" fill="#b94532"/>
+  <text x="1567" y="78" text-anchor="middle" class="zh" font-size="12" font-weight="700" fill="#943b2e">设计稿 · 当前仓库实际数据库为 SQLite WAL</text>
+
+  <!-- Stock card -->
+  <rect x="40" y="160" width="580" height="600" rx="26" class="card"/>
+  <path d="M40 186 Q40 160 66 160 H594 Q620 160 620 186 V228 H40 Z" fill="url(#stockHead)"/>
+  <text x="68" y="202" class="serif" font-size="18" font-weight="700" fill="#fff6e6">flash_sale_stock · MySQL 库存表</text>
+  <text x="68" y="221" class="zh" font-size="11.8" fill="#d6ebe1">一行一个秒杀活动库存 · InnoDB 行锁 + 条件 UPDATE</text>
+
+  <text x="70" y="266" class="field">flash_sale_id</text><text x="305" y="266" class="type">BIGINT UNSIGNED · PK</text>
+  <text x="70" y="296" class="field">total_stock</text><text x="305" y="296" class="type">INT UNSIGNED NOT NULL</text>
+  <text x="70" y="326" class="field">locked_stock</text><text x="305" y="326" class="type">INT UNSIGNED NOT NULL DEFAULT 0</text>
+  <text x="70" y="356" class="field">sold_stock</text><text x="305" y="356" class="type">INT UNSIGNED NOT NULL DEFAULT 0</text>
+  <text x="70" y="386" class="field">available_stock</text><text x="305" y="386" class="type">GENERATED = total − locked − sold</text>
+  <text x="70" y="416" class="field">version</text><text x="305" y="416" class="type">BIGINT UNSIGNED NOT NULL DEFAULT 0</text>
+  <text x="70" y="446" class="field">updated_at</text><text x="305" y="446" class="type">DATETIME(3) NOT NULL</text>
+
+  <line x1="68" y1="470" x2="592" y2="470" stroke="#e2d8c7" stroke-width="1.2"/>
+  <text x="70" y="499" class="section">硬约束与库存口径</text>
+  <text x="70" y="523" class="rule">• CHECK (locked_stock + sold_stock &lt;= total_stock)</text>
+  <text x="70" y="545" class="rule">• available_stock = total_stock − locked_stock − sold_stock</text>
+  <text x="70" y="567" class="rule">• 下单预占：locked + qty；支付：locked − qty 且 sold + qty；过期：locked − qty</text>
+
+  <rect x="68" y="584" width="524" height="150" rx="15" fill="#f2e8d8" stroke="#e2d2bb"/>
+  <text x="84" y="611" class="mono" font-size="11.2" fill="#8a5c2e">-- 单条条件更新即锁行与扣减，必须判断 affected_rows = 1</text>
+  <text x="84" y="634" class="code">UPDATE flash_sale_stock</text>
+  <text x="84" y="655" class="code">SET locked_stock = locked_stock + :qty, version = version + 1</text>
+  <text x="84" y="676" class="code">WHERE flash_sale_id = :saleId</text>
+  <text x="84" y="697" class="code">  AND total_stock - locked_stock - sold_stock &gt;= :qty;</text>
+  <text x="84" y="719" class="mono" font-size="11.1" fill="#9c563b">-- 影响 0 行：库存不足，回滚事务并触发预占补偿/释放</text>
+
+  <!-- Order card -->
+  <rect x="650" y="160" width="540" height="600" rx="26" class="card"/>
+  <path d="M650 186 Q650 160 676 160 H1164 Q1190 160 1190 186 V228 H650 Z" fill="url(#orderHead)"/>
+  <text x="678" y="202" class="serif" font-size="18" font-weight="700" fill="#fff6e6">flash_sale_order · MySQL 订单表</text>
+  <text x="678" y="221" class="zh" font-size="11.8" fill="#d8e9f0">订单状态机 + 唯一约束 = 不重复、不超卖的最终防线</text>
+
+  <text x="680" y="266" class="field">order_id</text><text x="885" y="266" class="type">BIGINT UNSIGNED · PK</text>
+  <text x="680" y="294" class="field">order_no</text><text x="885" y="294" class="type">VARCHAR(40) · UNIQUE</text>
+  <text x="680" y="322" class="field">flash_sale_id · user_id</text><text x="885" y="322" class="type">BIGINT UNSIGNED · NOT NULL</text>
+  <text x="680" y="350" class="field">quantity · unit_price_cents</text><text x="885" y="350" class="type">INT UNSIGNED · NOT NULL</text>
+  <text x="680" y="378" class="field">total_cents</text><text x="885" y="378" class="type">INT UNSIGNED · CHECK = 数量 × 单价</text>
+  <text x="680" y="406" class="field">status</text><text x="885" y="406" class="type">PENDING_PAYMENT / PAID / EXPIRED</text>
+  <text x="680" y="434" class="field">idem_key</text><text x="885" y="434" class="type">VARCHAR(128) · NOT NULL</text>
+  <text x="680" y="462" class="field">created_at · expires_at</text><text x="885" y="462" class="type">DATETIME(3) · NOT NULL</text>
+
+  <line x1="678" y1="486" x2="1162" y2="486" stroke="#e2d8c7" stroke-width="1.2"/>
+  <text x="680" y="514" class="section">唯一约束与状态时间戳</text>
+  <text x="680" y="537" class="rule">• UNIQUE (flash_sale_id, user_id)：一人一单（含过期）</text>
+  <text x="680" y="558" class="rule">• UNIQUE (user_id, idem_key)：同一请求不重复落单</text>
+  <text x="680" y="579" class="rule">• CHECK 金额 = 数量 × 单价；CHECK 支付/过期时间与状态匹配</text>
+
+  <rect x="678" y="594" width="484" height="140" rx="15" fill="#f2e8d8" stroke="#e2d2bb"/>
+  <text x="694" y="620" class="code">INSERT INTO flash_sale_order(order_no, flash_sale_id, user_id,</text>
+  <text x="694" y="640" class="code">  product_id, quantity, unit_price_cents, total_cents, status, ...)</text>
+  <text x="694" y="661" class="code">-- 唯一冲突：回滚整个事务；若 message_id 已成功则幂等返回</text>
+  <text x="694" y="686" class="code">UPDATE flash_sale_order SET status = 'PAID', paid_at = :now</text>
+  <text x="694" y="706" class="code">WHERE order_no = :orderNo AND status = 'PENDING_PAYMENT'</text>
+  <text x="694" y="724" class="code">  AND expires_at &gt; :now;</text>
+
+  <!-- Reconcile card -->
+  <rect x="1220" y="160" width="540" height="600" rx="26" class="card"/>
+  <path d="M1220 186 Q1220 160 1246 160 H1734 Q1760 160 1760 186 V228 H1220 Z" fill="url(#msgHead)"/>
+  <text x="1248" y="202" class="serif" font-size="17.5" font-weight="700" fill="#fff6e6">flash_sale_message_reconcile · 消息对账表</text>
+  <text x="1248" y="221" class="zh" font-size="11.8" fill="#e3d8f1">消息生命周期台账 / Outbox 标记 / 对账与补偿依据</text>
+
+  <text x="1250" y="264" class="field">message_id</text><text x="1488" y="264" class="type">VARCHAR(64) PK（= reservationId）</text>
+  <text x="1250" y="291" class="field">flash_sale_id · user_id</text><text x="1488" y="291" class="type">BIGINT UNSIGNED · NOT NULL</text>
+  <text x="1250" y="318" class="field">idem_key · request_hash</text><text x="1488" y="318" class="type">VARCHAR(128) · CHAR(64)</text>
+  <text x="1250" y="345" class="field">quantity</text><text x="1488" y="345" class="type">INT UNSIGNED · NOT NULL</text>
+  <text x="1250" y="372" class="field">state</text><text x="1488" y="372" class="type">VARCHAR(24) · 见下方状态机</text>
+  <text x="1250" y="399" class="field">mq_topic · partition · offset</text><text x="1488" y="399" class="type">发布轨迹与重投定位</text>
+  <text x="1250" y="426" class="field">order_no</text><text x="1488" y="426" class="type">VARCHAR(40) NULL（落单后回填）</text>
+  <text x="1250" y="453" class="field">retry_count · next_retry_at</text><text x="1488" y="453" class="type">INT UNSIGNED · DATETIME(3)</text>
+  <text x="1250" y="480" class="field">last_error · created_at · updated_at</text>
+
+  <line x1="1248" y1="497" x2="1732" y2="497" stroke="#e2d8c7" stroke-width="1.2"/>
+  <text x="1250" y="523" class="section">唯一约束与扫描索引</text>
+  <text x="1250" y="545" class="rule">• UNIQUE (message_id)：一条预占只有一条对账记录</text>
+  <text x="1250" y="566" class="rule">• UNIQUE (user_id, idem_key) · UNIQUE (flash_sale_id, user_id)</text>
+  <text x="1250" y="587" class="rule">• KEY (state, updated_at) 对账扫描 · KEY (flash_sale_id, state) 活动维度补偿</text>
+
+  <rect x="1248" y="602" width="484" height="132" rx="15" fill="#f1ebf7" stroke="#d9cbe6"/>
+  <text x="1264" y="627" class="rule">Relay 发布前先落 INIT；Broker ACK 后置 PUBLISHED；</text>
+  <text x="1264" y="648" class="rule">消费者事务内推进 CONSUMED → ORDER_CREATED；支付置 PAID；</text>
+  <text x="1264" y="669" class="rule">超时关单置 EXPIRED 后回补并置 RELEASED；非终态滞留超阈值</text>
+  <text x="1264" y="690" class="rule">由 Reconciler 重投或补偿；超过重试上限进 DEAD_LETTER 并告警。</text>
+  <text x="1264" y="715" class="code">-- 唯一键 = 幂等去重键，禁止仅靠“先查询再插入”判断</text>
+
+  <!-- State machine band -->
+  <rect x="40" y="790" width="1720" height="285" rx="28" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.4" filter="url(#shadow)"/>
+  <rect x="68" y="790" width="86" height="6" rx="3" fill="#795d98"/>
+  <text x="68" y="830" class="serif" font-size="22" font-weight="700" fill="#153a30">消息对账状态机</text>
+  <text x="255" y="828" class="zh" font-size="12.2" fill="#71847d">state：一条消息从预占、投递、落单到支付/释放/死信的全生命周期</text>
+
+  <!-- Nodes -->
+  <rect x="80" y="860" width="125" height="44" rx="22" fill="#eadcc8" stroke="#c9b493"/>
+  <text x="142.5" y="887" text-anchor="middle" class="nodeLabel" fill="#5b4930">INIT</text>
+
+  <rect x="250" y="860" width="165" height="44" rx="22" fill="#e7def4" stroke="#bca9d8"/>
+  <text x="332.5" y="887" text-anchor="middle" class="nodeLabel" fill="#523c70">PUBLISHED</text>
+
+  <rect x="465" y="860" width="155" height="44" rx="22" fill="#dce9f3" stroke="#a9c6dc"/>
+  <text x="542.5" y="887" text-anchor="middle" class="nodeLabel" fill="#264f6a">CONSUMED</text>
+
+  <rect x="675" y="860" width="205" height="44" rx="22" fill="#dff1e8" stroke="#9ecbb9"/>
+  <text x="777.5" y="887" text-anchor="middle" class="nodeLabel" fill="#155844">ORDER_CREATED</text>
+
+  <rect x="940" y="825" width="150" height="44" rx="22" fill="#cfeede" stroke="#7fc2a7"/>
+  <text x="1015" y="852" text-anchor="middle" class="nodeLabel" fill="#155844">PAID</text>
+
+  <rect x="940" y="890" width="150" height="44" rx="22" fill="#f9e4b9" stroke="#d9aa58"/>
+  <text x="1015" y="917" text-anchor="middle" class="nodeLabel" fill="#6a4511">EXPIRED</text>
+
+  <rect x="1170" y="890" width="160" height="44" rx="22" fill="#d8edf6" stroke="#9fc9dd"/>
+  <text x="1250" y="917" text-anchor="middle" class="nodeLabel" fill="#21546a">RELEASED</text>
+
+  <rect x="675" y="974" width="220" height="44" rx="22" fill="#fae3de" stroke="#e3b2a8"/>
+  <text x="785" y="1001" text-anchor="middle" class="nodeLabel" fill="#8d3226">DEAD_LETTER</text>
+
+  <!-- Arrows -->
+  <line x1="205" y1="882" x2="248" y2="882" stroke="#153a30" stroke-width="2.6" marker-end="url(#arrowInk)"/>
+  <line x1="415" y1="882" x2="463" y2="882" stroke="#153a30" stroke-width="2.6" marker-end="url(#arrowInk)"/>
+  <line x1="620" y1="882" x2="673" y2="882" stroke="#153a30" stroke-width="2.6" marker-end="url(#arrowInk)"/>
+  <path d="M880 878 C912 860, 912 847, 938 847" fill="none" stroke="#2f8b6f" stroke-width="2.6" marker-end="url(#arrowInk)"/>
+  <text x="908" y="839" text-anchor="middle" class="zh" font-size="10.5" font-weight="700" fill="#2f765e">支付</text>
+  <path d="M880 886 C912 902, 912 912, 938 912" fill="none" stroke="#b7852d" stroke-width="2.6" marker-end="url(#arrowInk)"/>
+  <text x="908" y="933" text-anchor="middle" class="zh" font-size="10.5" font-weight="700" fill="#8a631e">到期</text>
+  <line x1="1090" y1="912" x2="1168" y2="912" stroke="#2f7e93" stroke-width="2.6" marker-end="url(#arrowBlue)"/>
+  <text x="1129" y="902" text-anchor="middle" class="zh" font-size="10.5" font-weight="700" fill="#2b6d80">释放</text>
+
+  <path d="M332 904 L332 996 L673 996" fill="none" stroke="#b45845" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#arrowRed)"/>
+  <text x="350" y="987" class="zh" font-size="10.8" font-weight="700" fill="#9a4537">重试超限 / 人工介入</text>
+  <path d="M895 996 L1250 996 L1250 936" fill="none" stroke="#2f7e93" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#arrowBlue)"/>
+  <text x="1135" y="986" text-anchor="middle" class="zh" font-size="10.8" font-weight="700" fill="#2b6d80">补偿成功（幂等释放）</text>
+
+  <!-- right note in state band -->
+  <rect x="1380" y="840" width="350" height="190" rx="17" fill="#f2e8d8" stroke="#e2d2bb"/>
+  <text x="1398" y="870" class="zh" font-size="13.5" font-weight="700" fill="#153a30">状态含义与流转规则</text>
+  <text x="1398" y="896" class="zh" font-size="11.7" fill="#456158">INIT：Relay 已落台账，尚未得到 MQ ACK</text>
+  <text x="1398" y="917" class="zh" font-size="11.7" fill="#456158">PUBLISHED：MQ 已确认；CONSUMED：消费者锁定台账</text>
+  <text x="1398" y="938" class="zh" font-size="11.7" fill="#456158">ORDER_CREATED：库存预占与订单同事务提交</text>
+  <text x="1398" y="959" class="zh" font-size="11.7" fill="#456158">PAID 终态计入 GMV；EXPIRED → RELEASED 释放库存</text>
+  <text x="1398" y="980" class="zh" font-size="11.7" fill="#456158">任一非终态超过阈值：Reconciler 重投 / 补偿</text>
+  <text x="1398" y="1001" class="zh" font-size="11.7" font-weight="600" fill="#9a4537">释放与支付互斥；终态不可回退</text>
+
+  <!-- Bottom band transaction & reconciliation -->
+  <rect x="40" y="1092" width="1720" height="112" rx="24" fill="url(#darkBand)" filter="url(#shadow)"/>
+  <text x="72" y="1123" class="obsTitle">消费者幂等事务（单库事务，提交后 ACK）</text>
+  <text x="72" y="1146" class="obsCode">BEGIN → SELECT reconcile … FOR UPDATE → 校验/推进状态 → UPDATE stock WHERE available &gt;= qty</text>
+  <text x="72" y="1166" class="obsCode">→ INSERT order → UPDATE reconcile ORDER_CREATED → COMMIT → ACK</text>
+  <text x="72" y="1187" class="obsSm">任何一步异常整事务回滚；重复消息按 message_id 幂等返回，不重复扣库存</text>
+
+  <line x1="875" y1="1110" x2="875" y2="1188" stroke="#fff6e6" stroke-opacity=".18" stroke-width="1.2"/>
+  <text x="910" y="1123" class="obsTitle">对账口径（目标指标，必须可解释）</text>
+  <text x="910" y="1146" class="obsCode">stock_gap = Σ Redis stock − Σ MySQL available_stock  → 正常应为 0</text>
+  <text x="910" y="1166" class="obsCode">reconcile_gap = Redis RESERVED − (ORDER_CREATED + PAID + EXPIRED + RELEASED)</text>
+  <text x="910" y="1187" class="obsSm">滞留 INIT/PUBLISHED/CONSUMED 超 60s → 重投 / 补偿；DEAD_LETTER 必须告警并人工处理</text>
+
+  <text x="900" y="1231" text-anchor="middle" class="zh" font-size="12.5" fill="#71847d">说明：上表是生产演进设计中的 MySQL 8.x / InnoDB 目标表结构，不表示当前仓库已运行 MySQL；当前实际实现是 SQLite WAL 单机参考版（见 README）。</text>
+</svg>
