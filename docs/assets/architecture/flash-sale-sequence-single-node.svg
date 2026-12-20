@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="2185" viewBox="0 0 1900 2185" role="img" aria-labelledby="flash-sale-sequence-single-node-title flash-sale-sequence-single-node-desc">
+  <title id="flash-sale-sequence-single-node-title">时序图 ③：当前仓库已实现 · 点击抢购到 SQLite 落单</title>
+  <desc id="flash-sale-sequence-single-node-desc">实际运行版本（Fastify + SQLite WAL 单机强一致）· 无 Redis / MQ / MySQL；限流、幂等、条件扣减与回滚均在此链路。说明：本图对应当前仓库实际实现（server/src/app.ts、routes/shop.ts、service.ts、db.ts、metrics.ts）；时序图①/②为未部署的生产演进设计。</desc>
+  <defs>
+    <linearGradient id="seqBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf5e9"/><stop offset=".55" stop-color="#f6efe2"/><stop offset="1" stop-color="#efe3d1"/></linearGradient>
+    <linearGradient id="seqDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12372e"/><stop offset=".55" stop-color="#1b493c"/><stop offset="1" stop-color="#143a30"/></linearGradient>
+    <filter id="seqShadow" x="-8%" y="-10%" width="116%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#233426" flood-opacity=".11"/></filter>
+    <filter id="seqItemShadow" x="-8%" y="-10%" width="116%" height="128%"><feDropShadow dx="0" dy="3" stdDeviation="4.5" flood-color="#233426" flood-opacity=".07"/></filter>
+    <marker id="seq-arr-ink" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#153a30"/></marker><marker id="seq-arr-green" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#176a54"/></marker><marker id="seq-arr-red" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#ac3d32"/></marker><marker id="seq-arr-gold" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#a76712"/></marker><marker id="seq-arr-blue" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#2a6d88"/></marker><marker id="seq-arr-purple" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#654888"/></marker><marker id="seq-arr-slate" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#4e625b"/></marker>
+  </defs>
+  <rect width="1900" height="2185" fill="url(#seqBg)"/>
+  <circle cx="1860" cy="20" r="245" fill="#f0b657" opacity=".14"/>
+  <circle cx="15" cy="2150" r="270" fill="#cfe1d4" opacity=".28"/>
+  <circle cx="1870" cy="2155" r="170" fill="#ec6a3b" opacity=".07"/>
+  <rect x="50" y="36" width="62" height="62" rx="17" fill="#153a30"/>
+  <text x="81" y="79" text-anchor="middle" font-family="'Songti SC','STSong',Georgia,serif" font-size="33" font-weight="700" fill="#f0b657">闪</text>
+  <text x="132" y="71" font-family="'Songti SC','STSong','Noto Serif SC',Georgia,serif" font-size="29" font-weight="700" fill="#153a30">时序图 ③：当前仓库已实现 · 点击抢购到 SQLite 落单</text>
+  <text x="132" y="99" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.3" fill="#456158">实际运行版本（Fastify + SQLite WAL 单机强一致）· 无 Redis / MQ / MySQL；限流、幂等、条件扣减与回滚均在此链路</text>
+  <rect x="1600" y="51" width="250" height="39" rx="19.5" fill="#f2e6d3" stroke="#d8c7ac"/>
+  <circle cx="1620" cy="70.5" r="5" fill="#ec6a3b"/>
+  <text x="1733" y="75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" font-weight="700" fill="#456158">当前已实现 · 真实代码路径</text>
+  <line x1="137" y1="216" x2="137" y2="2003" stroke="#8fa299" stroke-width="1.25" stroke-dasharray="5 7" opacity=".55"/>
+  <line x1="544" y1="216" x2="544" y2="2003" stroke="#8fa299" stroke-width="1.25" stroke-dasharray="5 7" opacity=".55"/>
+  <line x1="951" y1="216" x2="951" y2="2003" stroke="#8fa299" stroke-width="1.25" stroke-dasharray="5 7" opacity=".55"/>
+  <line x1="1358" y1="216" x2="1358" y2="2003" stroke="#8fa299" stroke-width="1.25" stroke-dasharray="5 7" opacity=".55"/>
+  <line x1="1765" y1="216" x2="1765" y2="2003" stroke="#8fa299" stroke-width="1.25" stroke-dasharray="5 7" opacity=".55"/>
+  <rect x="33" y="146" width="208" height="67" rx="16" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.3" filter="url(#seqShadow)"/>
+  <rect x="45" y="146" width="184" height="5" rx="2.5" fill="#a76712"/>
+  <circle cx="55" cy="181" r="5" fill="#a76712"/>
+  <text x="147" y="180" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="15.2" font-weight="700" fill="#153a30">用户浏览器</text>
+  <text x="137" y="200" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.3" fill="#60756d">SPA 确认弹窗 · 幂等键</text>
+  <rect x="440" y="146" width="208" height="67" rx="16" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.3" filter="url(#seqShadow)"/>
+  <rect x="452" y="146" width="184" height="5" rx="2.5" fill="#2a6d88"/>
+  <circle cx="462" cy="181" r="5" fill="#2a6d88"/>
+  <text x="554" y="180" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="15.2" font-weight="700" fill="#153a30">Fastify 入口/路由</text>
+  <text x="544" y="200" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.3" fill="#60756d">钩子 · Cookie 会话 · 限流 · 统一错误</text>
+  <rect x="847" y="146" width="208" height="67" rx="16" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.3" filter="url(#seqShadow)"/>
+  <rect x="859" y="146" width="184" height="5" rx="2.5" fill="#153a30"/>
+  <circle cx="869" cy="181" r="5" fill="#153a30"/>
+  <text x="961" y="180" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="15.2" font-weight="700" fill="#153a30">FlashSaleService</text>
+  <text x="951" y="200" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.3" fill="#60756d">领域校验 · 事务编排 · 状态机</text>
+  <rect x="1254" y="146" width="208" height="67" rx="16" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.3" filter="url(#seqShadow)"/>
+  <rect x="1266" y="146" width="184" height="5" rx="2.5" fill="#176a54"/>
+  <circle cx="1276" cy="181" r="5" fill="#176a54"/>
+  <text x="1368" y="180" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="15.2" font-weight="700" fill="#153a30">SQLite WAL</text>
+  <text x="1358" y="200" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.3" fill="#60756d">BEGIN IMMEDIATE · 约束 · 条件 UPDATE</text>
+  <rect x="1661" y="146" width="208" height="67" rx="16" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.3" filter="url(#seqShadow)"/>
+  <rect x="1673" y="146" width="184" height="5" rx="2.5" fill="#654888"/>
+  <circle cx="1683" cy="181" r="5" fill="#654888"/>
+  <text x="1775" y="180" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="15.2" font-weight="700" fill="#153a30">指标 / 结构化日志</text>
+  <text x="1765" y="200" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.3" fill="#60756d">MetricsCollector · Pino</text>
+  <rect x="64" y="254" width="1772" height="38" rx="10" fill="#153a30" opacity=".055"/>
+  <rect x="64" y="254" width="5" height="38" rx="2.5" fill="#ec8c45"/>
+  <text x="86" y="279" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="14" font-weight="700" fill="#153a30">阶段 1｜浏览器点击抢购：一次 HTTP 写请求</text>
+  <line x1="137" y1="326" x2="544" y2="326" stroke="#a76712" stroke-width="2.25" marker-end="url(#seq-arr-gold)"/>
+  <circle cx="137" cy="326" r="3.6" fill="#a76712"/>
+  <text x="340.5" y="317" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#a76712" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">1. POST /api/activities/:id/orders</text>
+  <text x="340.5" y="345" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Headers: Cookie fs_session · X-Requested-With: flashdrop-web · Content-Type: application/json · Idempotency-Key</text>
+  <text x="340.5" y="364" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Body: { quantity }；打开确认弹窗时生成幂等键，点击期间禁用按钮，网络失败重试复用同一键</text>
+  <rect x="324" y="390" width="440" height="82" rx="16" fill="#e6f1f6" stroke="#a8c9d7" stroke-width="1.3" filter="url(#seqItemShadow)"/>
+  <rect x="324" y="390" width="5" height="82" rx="2.5" fill="#2a6d88"/>
+  <text x="342" y="415" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.4" font-weight="700" fill="#21546a">onRequest 安全钩子</text>
+  <text x="342" y="437" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#406675">生成/透传 X-Request-Id、TraceId；校验请求来源头 + content-type + ≤32KB 请求体</text>
+  <text x="342" y="456" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#406675">解析 Cookie → service.sessionUser(token) 查询用户会话（数据库只存 token SHA-256）</text>
+  <line x1="544" y1="510" x2="137" y2="510" stroke="#ac3d32" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-red)"/>
+  <circle cx="544" cy="510" r="3.6" fill="#ac3d32"/>
+  <text x="340.5" y="501" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#ac3d32" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">2. 401 AUTH_REQUIRED / 403 BAD_REQUEST_ORIGIN / 415 BAD_REQUEST</text>
+  <text x="340.5" y="529" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">未登录、来源非法或媒体类型错误：在业务处理前结束（统一错误 JSON + 安全头）</text>
+  <rect x="319" y="555" width="450" height="82" rx="16" fill="#e6f1f6" stroke="#a8c9d7" stroke-width="1.3" filter="url(#seqItemShadow)"/>
+  <rect x="319" y="555" width="5" height="82" rx="2.5" fill="#2a6d88"/>
+  <text x="337" y="580" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.4" font-weight="700" fill="#21546a">requireUser + 固定窗口限流 + 路由参数解析</text>
+  <text x="337" y="602" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#406675">限流键 user:&lt;userId&gt;；默认每 10 秒 30 次；429 RATE_LIMITED + Retry-After + RateLimit-* 响应头</text>
+  <text x="337" y="621" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#406675">限流在参数/业务处理之前计数；售罄和重复请求同样计入窗口</text>
+  <line x1="544" y1="675" x2="137" y2="675" stroke="#ac3d32" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-red)"/>
+  <circle cx="544" cy="675" r="3.6" fill="#ac3d32"/>
+  <text x="340.5" y="666" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#ac3d32" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">3. 429 RATE_LIMITED（已超过固定窗口）</text>
+  <text x="340.5" y="694" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">不进入 Service / SQLite 事务，不扣任何库存；429 日志与指标记录</text>
+  <rect x="64" y="720" width="1772" height="38" rx="10" fill="#153a30" opacity=".055"/>
+  <rect x="64" y="720" width="5" height="38" rx="2.5" fill="#ec8c45"/>
+  <text x="86" y="745" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="14" font-weight="700" fill="#153a30">阶段 2｜领域服务：清理过期 → BEGIN IMMEDIATE → 幂等/业务校验 → 条件扣减 → 插单</text>
+  <line x1="544" y1="792" x2="951" y2="792" stroke="#153a30" stroke-width="2.25" marker-end="url(#seq-arr-ink)"/>
+  <circle cx="544" cy="792" r="3.6" fill="#153a30"/>
+  <text x="747.5" y="783" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#153a30" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">4. createOrder(userId, activityId, quantity, idempotencyKey)</text>
+  <text x="747.5" y="811" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">路由校验 ID/参数；缺省幂等键生成 srv-&lt;uuid&gt;；显式幂等键长度 1–128 且无控制字符</text>
+  <line x1="951" y1="855" x2="1358" y2="855" stroke="#176a54" stroke-width="2.25" marker-end="url(#seq-arr-green)"/>
+  <circle cx="951" cy="855" r="3.6" fill="#176a54"/>
+  <text x="1154.5" y="846" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">5. expireDueOrders(now)：清理到期未支付订单（事务外先执行）</text>
+  <text x="1154.5" y="874" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">SELECT 到期 PENDING_PAYMENT；逐单条件 UPDATE→EXPIRED，成功才 MIN(total_stock, remaining+qty) 回补库存</text>
+  <line x1="1358" y1="918" x2="951" y2="918" stroke="#176a54" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-green)"/>
+  <circle cx="1358" cy="918" r="3.6" fill="#176a54"/>
+  <text x="1154.5" y="909" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">6. 到期清理数量（通常 0；每单最多释放一次）</text>
+  <text x="1154.5" y="937" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">后台 Sweeper 通常每 1000ms 执行同一逻辑；读/支付/下单也会惰性清理</text>
+  <rect x="756" y="963" width="390" height="63" rx="16" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.3" filter="url(#seqItemShadow)"/>
+  <rect x="756" y="963" width="5" height="63" rx="2.5" fill="#153a30"/>
+  <text x="774" y="988" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.4" font-weight="700" fill="#153a30">BEGIN IMMEDIATE → 事务开始（SQLite 单写者串行）</text>
+  <text x="774" y="1010" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#456158">后续任何业务异常 / 唯一冲突 / 未预测错误都统一 ROLLBACK，不留下库存或订单半成品</text>
+  <line x1="951" y1="1064" x2="1358" y2="1064" stroke="#176a54" stroke-width="2.25" marker-end="url(#seq-arr-green)"/>
+  <circle cx="951" cy="1064" r="3.6" fill="#176a54"/>
+  <text x="1154.5" y="1055" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">7. ① SELECT orders WHERE user_id=? AND idempotency_key=?</text>
+  <text x="1154.5" y="1083" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">幂等查重优先于“已购买/已售罄”；这是网络重试恢复原订单的关键顺序</text>
+  <line x1="1358" y1="1127" x2="951" y2="1127" stroke="#176a54" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-green)"/>
+  <circle cx="1358" cy="1127" r="3.6" fill="#176a54"/>
+  <text x="1154.5" y="1118" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">8. 已有同键订单？同活动+同数量 → REPLAY；不同 → IDEMPOTENCY_CONFLICT</text>
+  <text x="1154.5" y="1146" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">重放直接返回原订单 200，不再扣库存；无订单则继续新下单判断</text>
+  <line x1="951" y1="1190" x2="1358" y2="1190" stroke="#176a54" stroke-width="2.25" marker-end="url(#seq-arr-green)"/>
+  <circle cx="951" cy="1190" r="3.6" fill="#176a54"/>
+  <text x="1154.5" y="1181" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">9. SELECT flash_sales JOIN products WHERE id=?；查该用户本活动已有订单</text>
+  <text x="1154.5" y="1209" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">校验活动存在 → now ∈ [startsAt, endsAt) → 已有订单则 ALREADY_PURCHASED → quantity ≤ perUserLimit</text>
+  <line x1="1358" y1="1253" x2="951" y2="1253" stroke="#176a54" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-green)"/>
+  <circle cx="1358" cy="1253" r="3.6" fill="#176a54"/>
+  <text x="1154.5" y="1244" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">10. 活动快照 + 时间窗/已有订单/限购校验结果</text>
+  <text x="1154.5" y="1272" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">任一不满足：相应 404/409 业务错误并回滚，库存不变</text>
+  <line x1="951" y1="1316" x2="1358" y2="1316" stroke="#176a54" stroke-width="2.25" marker-end="url(#seq-arr-green)"/>
+  <circle cx="951" cy="1316" r="3.6" fill="#176a54"/>
+  <text x="1154.5" y="1307" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">11. UPDATE flash_sales SET remaining_stock=remaining_stock-? WHERE id=? AND remaining_stock&gt;=?</text>
+  <text x="1154.5" y="1335" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">条件更新一步完成判断+扣减；禁止先 SELECT 库存再 UPDATE；affected_rows=0 → SOLD_OUT</text>
+  <line x1="1358" y1="1379" x2="951" y2="1379" stroke="#176a54" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-green)"/>
+  <circle cx="1358" cy="1379" r="3.6" fill="#176a54"/>
+  <text x="1154.5" y="1370" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">12. changes = 1（扣减成功）/ changes = 0（库存不足）</text>
+  <text x="1154.5" y="1398" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">库存不足回滚并返回 409 SOLD_OUT；CHECK 约束保证 remaining_stock ∈ [0,total_stock]</text>
+  <line x1="951" y1="1442" x2="1358" y2="1442" stroke="#176a54" stroke-width="2.25" marker-end="url(#seq-arr-green)"/>
+  <circle cx="951" cy="1442" r="3.6" fill="#176a54"/>
+  <text x="1154.5" y="1433" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">13. INSERT INTO orders(order_no, ..., status=&quot;PENDING_PAYMENT&quot;, idempotency_key, expires_at)</text>
+  <text x="1154.5" y="1461" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">订单号随机唯一；expires_at=created_at+ORDER_TTL；UNIQUE(flash_sale_id,user_id) + UNIQUE(user_id,idempotency_key) 兜底</text>
+  <line x1="951" y1="1505" x2="1358" y2="1505" stroke="#176a54" stroke-width="2.25" marker-end="url(#seq-arr-green)"/>
+  <circle cx="951" cy="1505" r="3.6" fill="#176a54"/>
+  <text x="1154.5" y="1496" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">14. COMMIT</text>
+  <text x="1154.5" y="1524" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">库存扣减与订单插入同一事务提交；任何 CHECK/UNIQUE 失败使事务整体回滚</text>
+  <line x1="1358" y1="1568" x2="951" y2="1568" stroke="#176a54" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-green)"/>
+  <circle cx="1358" cy="1568" r="3.6" fill="#176a54"/>
+  <text x="1154.5" y="1559" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">15. 提交成功：order（PENDING_PAYMENT）/ 失败已回滚</text>
+  <text x="1154.5" y="1587" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">唯一约束冲突按已知键映射为幂等重放/已购买/ORDER_CONFLICT，不泄露内部异常</text>
+  <rect x="88" y="1613" width="1724" height="88" rx="17" fill="#fae7e2" stroke="#e2b2a7" stroke-width="1.5" filter="url(#seqItemShadow)"/>
+  <rect x="88" y="1613" width="7" height="88" rx="3.5" fill="#ac3d32"/>
+  <text x="112" y="1642" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="14.2" font-weight="700" fill="#8d3228">当前单机失败分支（事务回滚 / 受控错误）</text>
+  <text x="112" y="1665" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12.3" fill="#7e493f">幂等冲突、活动未开始/结束、已购买、超过限购、SOLD_OUT、唯一/CHECK 冲突 → ROLLBACK，不留半成品库存/订单。</text>
+  <text x="112" y="1686" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12.3" fill="#7e493f">路由/错误处理返回 409 受控 JSON（如 SOLD_OUT / ALREADY_PURCHASED / LIMIT_EXCEEDED / IDEMPOTENCY_CONFLICT），不向客户端泄露堆栈。</text>
+  <line x1="951" y1="1739" x2="544" y2="1739" stroke="#153a30" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-ink)"/>
+  <circle cx="951" cy="1739" r="3.6" fill="#153a30"/>
+  <text x="747.5" y="1730" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#153a30" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">16. 201 { order, replayed:false } / 200 { order, replayed:true } / 409 业务错误</text>
+  <text x="747.5" y="1758" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">返回值来自事务提交后的订单；replayed=true 只重放原订单，不重复扣减</text>
+  <line x1="544" y1="1802" x2="1765" y2="1802" stroke="#654888" stroke-width="2.25" marker-end="url(#seq-arr-purple)"/>
+  <circle cx="544" cy="1802" r="3.6" fill="#654888"/>
+  <text x="1154.5" y="1793" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#654888" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">17. 记录 HTTP/业务指标 + 结构化 JSON 日志</text>
+  <text x="1154.5" y="1821" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">请求耗时、状态码、路由、requestId、traceId、userId；不记录请求体/口令/Cookie/会话 token</text>
+  <line x1="544" y1="1865" x2="137" y2="1865" stroke="#176a54" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-green)"/>
+  <circle cx="544" cy="1865" r="3.6" fill="#176a54"/>
+  <text x="340.5" y="1856" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">18. 201/200/409 JSON + X-Request-Id / X-Trace-Id / X-Server-Time / RateLimit 头</text>
+  <text x="340.5" y="1884" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">成功：前端进入“好物已为你锁定”待支付面板（并非已支付）；显示订单号、应付金额与支付倒计时</text>
+  <text x="340.5" y="1903" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">失败：前端显示业务错误并恢复按钮；网络失败保留同一幂等键可安全重试</text>
+  <rect x="84" y="1929" width="1732" height="64" rx="15" fill="#fff3da" stroke="#e4c17d" stroke-width="1.25" filter="url(#seqItemShadow)"/>
+  <rect x="84" y="1929" width="5" height="64" rx="2.5" fill="#a76712"/>
+  <text x="104" y="1956" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12.4" font-weight="600" fill="#6a4511">后续阶段（本图未展开）：支付 POST /api/orders/:orderNo/pay → 条件 PENDING_PAYMENT→PAID；超时由 Sweeper/惰性清理 → EXPIRED 且库存仅回补一次。</text>
+  <text x="104" y="1976" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12.4" font-weight="400" fill="#6a4511">当前版本没有 Redis/MQ/MySQL。若演进到图①/②的目标架构，本图 Service→SQLite 的资格预扣与最终事务迁移到 Redis Lua + MQ + MySQL 三表，幂等/限流/状态机口径保持一致。</text>
+  <rect x="40" y="2015" width="1820" height="118" rx="24" fill="url(#seqDark)" filter="url(#seqShadow)"/>
+  <rect x="70" y="2033" width="574.6666666666666" height="82" rx="14" fill="#ffffff" fill-opacity=".06" stroke="#fff6e6" stroke-opacity=".13"/>
+  <text x="88" y="2060" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.8" font-weight="700" fill="#ffe1a7">限流</text>
+  <text x="88" y="2084" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.8" fill="rgba(248,239,223,.84)">FixedWindowLimiter 在业务前计数</text>
+  <text x="88" y="2103" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.8" fill="rgba(248,239,223,.84)">默认每用户 30 次 / 10 秒；进程内重启清零</text>
+  <rect x="662.6666666666666" y="2033" width="574.6666666666666" height="82" rx="14" fill="#ffffff" fill-opacity=".06" stroke="#fff6e6" stroke-opacity=".13"/>
+  <text x="680.6666666666666" y="2060" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.8" font-weight="700" fill="#ffe1a7">幂等 + 一人一单</text>
+  <text x="680.6666666666666" y="2084" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.8" fill="rgba(248,239,223,.84)">Idempotency-Key 事务内先查，唯一键兜底</text>
+  <text x="680.6666666666666" y="2103" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.8" fill="rgba(248,239,223,.84)">同键同参数重放 200；一人一单 409 附原单</text>
+  <rect x="1255.3333333333333" y="2033" width="574.6666666666666" height="82" rx="14" fill="#ffffff" fill-opacity=".06" stroke="#fff6e6" stroke-opacity=".13"/>
+  <text x="1273.3333333333333" y="2060" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.8" font-weight="700" fill="#ffe1a7">数据库最终防线</text>
+  <text x="1273.3333333333333" y="2084" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.8" fill="rgba(248,239,223,.84)">BEGIN IMMEDIATE + 条件 UPDATE + CHECK/UNIQUE</text>
+  <text x="1273.3333333333333" y="2103" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.8" fill="rgba(248,239,223,.84)">失败整事务回滚；库存恒等式可验证</text>
+  <text x="950" y="2167" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12.1" fill="#71847d">说明：本图对应当前仓库实际实现（server/src/app.ts、routes/shop.ts、service.ts、db.ts、metrics.ts）；时序图①/②为未部署的生产演进设计。</text>
+</svg>

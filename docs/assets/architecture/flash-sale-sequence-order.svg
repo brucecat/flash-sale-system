@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="2576" viewBox="0 0 1900 2576" role="img" aria-labelledby="flash-sale-sequence-order-title flash-sale-sequence-order-desc">
+  <title id="flash-sale-sequence-order-title">时序图 ②：MQ 异步入库 → 抢购成功 / 失败 / 补偿</title>
+  <desc id="flash-sale-sequence-order-desc">生产演进目标方案（设计，未部署）· 异步阶段：至少一次投递 + 幂等消费 + MySQL 最终防线 + 对账补偿。说明：本图为生产演进目标设计；当前仓库实际运行的是 SQLite 单机实现，其时序见图③，二者数据口径一致但运行时组件不同。</desc>
+  <defs>
+    <linearGradient id="seqBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf5e9"/><stop offset=".55" stop-color="#f6efe2"/><stop offset="1" stop-color="#efe3d1"/></linearGradient>
+    <linearGradient id="seqDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12372e"/><stop offset=".55" stop-color="#1b493c"/><stop offset="1" stop-color="#143a30"/></linearGradient>
+    <filter id="seqShadow" x="-8%" y="-10%" width="116%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#233426" flood-opacity=".11"/></filter>
+    <filter id="seqItemShadow" x="-8%" y="-10%" width="116%" height="128%"><feDropShadow dx="0" dy="3" stdDeviation="4.5" flood-color="#233426" flood-opacity=".07"/></filter>
+    <marker id="seq-arr-ink" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#153a30"/></marker><marker id="seq-arr-green" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#176a54"/></marker><marker id="seq-arr-red" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#ac3d32"/></marker><marker id="seq-arr-gold" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#a76712"/></marker><marker id="seq-arr-blue" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#2a6d88"/></marker><marker id="seq-arr-purple" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#654888"/></marker><marker id="seq-arr-slate" viewBox="0 0 12 12" refX="9.8" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse"><path d="M1 1.5 L10.4 6 L1 10.5 Z" fill="#4e625b"/></marker>
+  </defs>
+  <rect width="1900" height="2576" fill="url(#seqBg)"/>
+  <circle cx="1860" cy="20" r="245" fill="#f0b657" opacity=".14"/>
+  <circle cx="15" cy="2541" r="270" fill="#cfe1d4" opacity=".28"/>
+  <circle cx="1870" cy="2546" r="170" fill="#ec6a3b" opacity=".07"/>
+  <rect x="50" y="36" width="62" height="62" rx="17" fill="#153a30"/>
+  <text x="81" y="79" text-anchor="middle" font-family="'Songti SC','STSong',Georgia,serif" font-size="33" font-weight="700" fill="#f0b657">闪</text>
+  <text x="132" y="71" font-family="'Songti SC','STSong','Noto Serif SC',Georgia,serif" font-size="29" font-weight="700" fill="#153a30">时序图 ②：MQ 异步入库 → 抢购成功 / 失败 / 补偿</text>
+  <text x="132" y="99" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.3" fill="#456158">生产演进目标方案（设计，未部署）· 异步阶段：至少一次投递 + 幂等消费 + MySQL 最终防线 + 对账补偿</text>
+  <rect x="1600" y="51" width="250" height="39" rx="19.5" fill="#f2e6d3" stroke="#d8c7ac"/>
+  <circle cx="1620" cy="70.5" r="5" fill="#ec6a3b"/>
+  <text x="1733" y="75" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" font-weight="700" fill="#456158">目标设计稿 · 异步落单阶段</text>
+  <line x1="130" y1="216" x2="130" y2="2394" stroke="#8fa299" stroke-width="1.25" stroke-dasharray="5 7" opacity=".55"/>
+  <line x1="458" y1="216" x2="458" y2="2394" stroke="#8fa299" stroke-width="1.25" stroke-dasharray="5 7" opacity=".55"/>
+  <line x1="786" y1="216" x2="786" y2="2394" stroke="#8fa299" stroke-width="1.25" stroke-dasharray="5 7" opacity=".55"/>
+  <line x1="1114" y1="216" x2="1114" y2="2394" stroke="#8fa299" stroke-width="1.25" stroke-dasharray="5 7" opacity=".55"/>
+  <line x1="1442" y1="216" x2="1442" y2="2394" stroke="#8fa299" stroke-width="1.25" stroke-dasharray="5 7" opacity=".55"/>
+  <line x1="1770" y1="216" x2="1770" y2="2394" stroke="#8fa299" stroke-width="1.25" stroke-dasharray="5 7" opacity=".55"/>
+  <rect x="26" y="146" width="208" height="67" rx="16" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.3" filter="url(#seqShadow)"/>
+  <rect x="38" y="146" width="184" height="5" rx="2.5" fill="#ac3d32"/>
+  <circle cx="48" cy="181" r="5" fill="#ac3d32"/>
+  <text x="140" y="180" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="15.2" font-weight="700" fill="#153a30">Redis Cluster</text>
+  <text x="130" y="200" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.3" fill="#60756d">reservations / released</text>
+  <rect x="354" y="146" width="208" height="67" rx="16" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.3" filter="url(#seqShadow)"/>
+  <rect x="366" y="146" width="184" height="5" rx="2.5" fill="#654888"/>
+  <circle cx="376" cy="181" r="5" fill="#654888"/>
+  <text x="468" y="180" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="15.2" font-weight="700" fill="#153a30">Relay 消费组</text>
+  <text x="458" y="200" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.3" fill="#60756d">读 Stream · 落台账 · 重投</text>
+  <rect x="682" y="146" width="208" height="67" rx="16" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.3" filter="url(#seqShadow)"/>
+  <rect x="694" y="146" width="184" height="5" rx="2.5" fill="#176a54"/>
+  <circle cx="704" cy="181" r="5" fill="#176a54"/>
+  <text x="796" y="180" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="15.2" font-weight="700" fill="#153a30">MySQL InnoDB</text>
+  <text x="786" y="200" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.3" fill="#60756d">对账表 · 库存表 · 订单表</text>
+  <rect x="1010" y="146" width="208" height="67" rx="16" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.3" filter="url(#seqShadow)"/>
+  <rect x="1022" y="146" width="184" height="5" rx="2.5" fill="#2a6d88"/>
+  <circle cx="1032" cy="181" r="5" fill="#2a6d88"/>
+  <text x="1124" y="180" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="15.2" font-weight="700" fill="#153a30">消息队列 MQ</text>
+  <text x="1114" y="200" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.3" fill="#60756d">at-least-once · 重试 · DLQ</text>
+  <rect x="1338" y="146" width="208" height="67" rx="16" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.3" filter="url(#seqShadow)"/>
+  <rect x="1350" y="146" width="184" height="5" rx="2.5" fill="#153a30"/>
+  <circle cx="1360" cy="181" r="5" fill="#153a30"/>
+  <text x="1452" y="180" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="15.2" font-weight="700" fill="#153a30">订单消费者</text>
+  <text x="1442" y="200" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.3" fill="#60756d">按 messageId 幂等 · 单事务</text>
+  <rect x="1666" y="146" width="208" height="67" rx="16" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.3" filter="url(#seqShadow)"/>
+  <rect x="1678" y="146" width="184" height="5" rx="2.5" fill="#a76712"/>
+  <circle cx="1688" cy="181" r="5" fill="#a76712"/>
+  <text x="1780" y="180" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="15.2" font-weight="700" fill="#153a30">Reconciler / 补偿</text>
+  <text x="1770" y="200" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.3" fill="#60756d">对账 · 重投 · 释放</text>
+  <rect x="64" y="254" width="1772" height="38" rx="10" fill="#153a30" opacity=".055"/>
+  <rect x="64" y="254" width="5" height="38" rx="2.5" fill="#ec8c45"/>
+  <text x="86" y="279" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="14" font-weight="700" fill="#153a30">阶段 D｜Redis Stream → Relay → MySQL 对账台账 → MQ（削峰与可靠投递）</text>
+  <line x1="458" y1="344" x2="130" y2="344" stroke="#ac3d32" stroke-width="2.25" marker-end="url(#seq-arr-red)"/>
+  <circle cx="458" cy="344" r="3.6" fill="#ac3d32"/>
+  <text x="294" y="317" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#ac3d32" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">1. XREADGROUP relay-group</text>
+  <text x="294" y="335" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#ac3d32" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">STREAMS fs:{saleId}:reservations &gt;</text>
+  <text x="294" y="363" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">读取 RESERVED 预占事件；pending 可重读，Relay 崩溃可恢复</text>
+  <line x1="130" y1="425" x2="458" y2="425" stroke="#ac3d32" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-red)"/>
+  <circle cx="130" cy="425" r="3.6" fill="#ac3d32"/>
+  <text x="294" y="398" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#ac3d32" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">2. RESERVED event { messageId, saleId, userId, idemKey,</text>
+  <text x="294" y="416" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#ac3d32" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">qty, price, version, requestHash }</text>
+  <text x="294" y="444" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">messageId = reservationId；事件仅在 Lua 预占成功时原子写入</text>
+  <line x1="458" y1="488" x2="786" y2="488" stroke="#176a54" stroke-width="2.25" marker-end="url(#seq-arr-green)"/>
+  <circle cx="458" cy="488" r="3.6" fill="#176a54"/>
+  <text x="622" y="479" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">3. INSERT flash_sale_message_reconcile ... state = &quot;INIT&quot;</text>
+  <text x="622" y="507" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">UNIQUE(message_id) 幂等；ON DUP KEY UPDATE id=LAST_INSERT_ID(id)，只拿行不推进状态</text>
+  <line x1="786" y1="551" x2="458" y2="551" stroke="#176a54" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-green)"/>
+  <circle cx="786" cy="551" r="3.6" fill="#176a54"/>
+  <text x="622" y="542" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">4. 台账行已存在 / 新建成功</text>
+  <text x="622" y="570" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">超时滞留 INIT 由 Reconciler 用同一 messageId 重发</text>
+  <line x1="458" y1="614" x2="1114" y2="614" stroke="#2a6d88" stroke-width="2.25" marker-end="url(#seq-arr-blue)"/>
+  <circle cx="458" cy="614" r="3.6" fill="#2a6d88"/>
+  <text x="786" y="605" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#2a6d88" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">5. PUBLISH topic=flashdrop.reserve.v1  key=saleId</text>
+  <text x="786" y="633" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">消息体包含 messageId + requestHash + 商品价格快照；同活动分区有序</text>
+  <line x1="1114" y1="677" x2="458" y2="677" stroke="#2a6d88" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-blue)"/>
+  <circle cx="1114" cy="677" r="3.6" fill="#2a6d88"/>
+  <text x="786" y="668" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#2a6d88" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">6. Broker ACK</text>
+  <text x="786" y="696" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">若 ACK 丢失：允许重发，消费者按 messageId 幂等处理</text>
+  <line x1="458" y1="740" x2="786" y2="740" stroke="#176a54" stroke-width="2.25" marker-end="url(#seq-arr-green)"/>
+  <circle cx="458" cy="740" r="3.6" fill="#176a54"/>
+  <text x="622" y="731" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">7. UPDATE reconcile SET state=&quot;PUBLISHED&quot;, mq_topic=?, partition=?, offset=?</text>
+  <text x="622" y="759" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">记录发布轨迹；随后才推进 Stream 消费位点</text>
+  <line x1="458" y1="803" x2="130" y2="803" stroke="#ac3d32" stroke-width="2.25" marker-end="url(#seq-arr-red)"/>
+  <circle cx="458" cy="803" r="3.6" fill="#ac3d32"/>
+  <text x="294" y="794" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#ac3d32" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">8. XACK stream entry</text>
+  <text x="294" y="822" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Relay 在 XACK 前崩溃：Stream pending 重新投递；投递语义为至少一次</text>
+  <rect x="64" y="848" width="1772" height="38" rx="10" fill="#153a30" opacity=".055"/>
+  <rect x="64" y="848" width="5" height="38" rx="2.5" fill="#ec8c45"/>
+  <text x="86" y="873" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="14" font-weight="700" fill="#153a30">阶段 E｜MQ 消费 → MySQL 最终真相（成功路径：幂等事务 + 条件库存 + 唯一订单）</text>
+  <line x1="1114" y1="920" x2="1442" y2="920" stroke="#2a6d88" stroke-width="2.25" marker-end="url(#seq-arr-blue)"/>
+  <circle cx="1114" cy="920" r="3.6" fill="#2a6d88"/>
+  <text x="1278" y="911" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#2a6d88" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">9. DELIVER RESERVED 消息（可能重复、延迟、乱序）</text>
+  <text x="1278" y="939" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">消费者只处理已获资格的消息；单实例故障由 MQ 重投</text>
+  <rect x="1112" y="965" width="660" height="101" rx="16" fill="#fffaf1" stroke="#d6cbb8" stroke-width="1.3" filter="url(#seqItemShadow)"/>
+  <rect x="1112" y="965" width="5" height="101" rx="2.5" fill="#153a30"/>
+  <text x="1130" y="990" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.4" font-weight="700" fill="#153a30">消息校验 + 幂等分流</text>
+  <text x="1130" y="1012" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#456158">校验 messageId / requestHash / 活动版本 / 必填字段</text>
+  <text x="1130" y="1031" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#456158">已 ORDER_CREATED / PAID / EXPIRED / RELEASED → 直接 ACK</text>
+  <text x="1130" y="1050" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#456158">DEAD_LETTER → 转人工/补偿；不可恢复字段错误 → 告警并记录台账</text>
+  <line x1="1442" y1="1122" x2="786" y2="1122" stroke="#176a54" stroke-width="2.25" marker-end="url(#seq-arr-green)"/>
+  <circle cx="1442" cy="1122" r="3.6" fill="#176a54"/>
+  <text x="1114" y="1095" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">10. BEGIN; INSERT reconcile(... state=&quot;CONSUMED&quot;)</text>
+  <text x="1114" y="1113" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">ON DUP KEY UPDATE id=LAST_INSERT_ID(id);</text>
+  <text x="1114" y="1141" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">SELECT ... WHERE id=LAST_INSERT_ID() FOR UPDATE；</text>
+  <text x="1114" y="1160" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">校验返回的 message_id 等于当前消息</text>
+  <line x1="786" y1="1204" x2="1442" y2="1204" stroke="#176a54" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-green)"/>
+  <circle cx="786" cy="1204" r="3.6" fill="#176a54"/>
+  <text x="1114" y="1195" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">11. reconcile row { id, message_id, state, order_no, retry_count }</text>
+  <text x="1114" y="1223" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">已终态幂等返回；若命中其他 message_id 的唯一键 → 冲突补偿，不重复扣/插单</text>
+  <line x1="1442" y1="1267" x2="786" y2="1267" stroke="#176a54" stroke-width="2.25" marker-end="url(#seq-arr-green)"/>
+  <circle cx="1442" cy="1267" r="3.6" fill="#176a54"/>
+  <text x="1114" y="1258" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">12. UPDATE flash_sale_stock SET locked_stock=locked_stock+qty, version=version+1</text>
+  <text x="1114" y="1286" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">WHERE flash_sale_id=? AND total_stock - locked_stock - sold_stock &gt;= qty</text>
+  <line x1="786" y1="1330" x2="1442" y2="1330" stroke="#176a54" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-green)"/>
+  <circle cx="786" cy="1330" r="3.6" fill="#176a54"/>
+  <text x="1114" y="1321" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">13. affected_rows = 1（行锁获取成功）</text>
+  <text x="1114" y="1349" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">可售足够；若 affected_rows = 0 → 库存不足/超卖防护，走失败分支</text>
+  <line x1="1442" y1="1393" x2="786" y2="1393" stroke="#176a54" stroke-width="2.25" marker-end="url(#seq-arr-green)"/>
+  <circle cx="1442" cy="1393" r="3.6" fill="#176a54"/>
+  <text x="1114" y="1384" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">14. INSERT flash_sale_order(... status=&quot;PENDING_PAYMENT&quot;, idem_key, expires_at)</text>
+  <text x="1114" y="1412" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">UNIQUE(sale_id,user_id) 一人一单 · UNIQUE(user_id,idem_key) 幂等 · CHECK 金额/状态时间</text>
+  <line x1="1442" y1="1474" x2="786" y2="1474" stroke="#176a54" stroke-width="2.25" marker-end="url(#seq-arr-green)"/>
+  <circle cx="1442" cy="1474" r="3.6" fill="#176a54"/>
+  <text x="1114" y="1447" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">15. UPDATE reconcile SET state=&quot;ORDER_CREATED&quot;, order_no=?</text>
+  <text x="1114" y="1465" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">WHERE id=? AND message_id=? AND state=&quot;CONSUMED&quot;</text>
+  <text x="1114" y="1493" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">订单 + 库存预占 + 对账状态在同一事务原子提交</text>
+  <line x1="1442" y1="1537" x2="786" y2="1537" stroke="#176a54" stroke-width="2.25" marker-end="url(#seq-arr-green)"/>
+  <circle cx="1442" cy="1537" r="3.6" fill="#176a54"/>
+  <text x="1114" y="1528" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">16. COMMIT</text>
+  <text x="1114" y="1556" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">只有提交成功才视为正式落单；任意异常走 ROLLBACK</text>
+  <line x1="786" y1="1600" x2="1442" y2="1600" stroke="#176a54" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-green)"/>
+  <circle cx="786" cy="1600" r="3.6" fill="#176a54"/>
+  <text x="1114" y="1591" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#176a54" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">17. COMMIT OK</text>
+  <text x="1114" y="1619" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">提交成功；此时订单才可被查询为 PENDING_PAYMENT</text>
+  <line x1="1442" y1="1663" x2="1114" y2="1663" stroke="#2a6d88" stroke-width="2.25" marker-end="url(#seq-arr-blue)"/>
+  <circle cx="1442" cy="1663" r="3.6" fill="#2a6d88"/>
+  <text x="1278" y="1654" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#2a6d88" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">18. ACK message（COMMIT 之后）</text>
+  <text x="1278" y="1682" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">提交后、ACK 前进程崩溃 → MQ 重投 → 读到 ORDER_CREATED 后幂等 ACK，不重复落单</text>
+  <rect x="64" y="1708" width="1772" height="38" rx="10" fill="#153a30" opacity=".055"/>
+  <rect x="64" y="1708" width="5" height="38" rx="2.5" fill="#ec8c45"/>
+  <text x="86" y="1733" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="14" font-weight="700" fill="#153a30">阶段 F｜成功、失败、重复与补偿分支</text>
+  <rect x="88" y="1762" width="1724" height="88" rx="17" fill="#e5f2ec" stroke="#9ecbb9" stroke-width="1.5" filter="url(#seqItemShadow)"/>
+  <rect x="88" y="1762" width="7" height="88" rx="3.5" fill="#176a54"/>
+  <text x="112" y="1791" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="14.2" font-weight="700" fill="#155844">成功（抢购成功 = 已锁定待支付订单）</text>
+  <text x="112" y="1814" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12.3" fill="#376959">客户端按 reservationId / 幂等键轮询：读到 ORDER_CREATED → 返回 201/200 { orderNo, status: &quot;PENDING_PAYMENT&quot;, expiresAt }。</text>
+  <text x="112" y="1835" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12.3" fill="#376959">前端切换“好物已为你锁定”，显示 ¥应付金额与支付倒计时；此时尚未 PAID，进入模拟支付/超时关单流程。</text>
+  <line x1="786" y1="1888" x2="1442" y2="1888" stroke="#ac3d32" stroke-width="2.25" stroke-dasharray="7 5" marker-end="url(#seq-arr-red)"/>
+  <circle cx="786" cy="1888" r="3.6" fill="#ac3d32"/>
+  <text x="1114" y="1879" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#ac3d32" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">19. 失败分支：affected_rows = 0 / UNIQUE 或 CHECK 冲突 / 字段不可恢复</text>
+  <text x="1114" y="1907" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">例如库存不足、user+idem 冲突、sale+user 已存在、金额校验失败</text>
+  <line x1="1442" y1="1951" x2="786" y2="1951" stroke="#ac3d32" stroke-width="2.25" marker-end="url(#seq-arr-red)"/>
+  <circle cx="1442" cy="1951" r="3.6" fill="#ac3d32"/>
+  <text x="1114" y="1942" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#ac3d32" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">20. ROLLBACK（回滚整个事务）</text>
+  <text x="1114" y="1970" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">不留下半成品库存变动、订单或对账 ORDER_CREATED</text>
+  <rect x="1102" y="1996" width="680" height="101" rx="16" fill="#fae7e2" stroke="#e2b2a7" stroke-width="1.3" filter="url(#seqItemShadow)"/>
+  <rect x="1102" y="1996" width="5" height="101" rx="2.5" fill="#ac3d32"/>
+  <text x="1120" y="2021" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.4" font-weight="700" fill="#8d3228">异常分类与重试</text>
+  <text x="1120" y="2043" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#7e493f">瞬时故障（锁等待/连接断开）→ NACK/重试主题，指数退避；超过上限 → DEAD_LETTER</text>
+  <text x="1120" y="2062" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#7e493f">业务/不可恢复错误 → 对账表 DEAD_LETTER + last_error + retry_count</text>
+  <text x="1120" y="2081" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#7e493f">告警并进入补偿；不静默丢弃，人工/工具按 messageId 重放</text>
+  <line x1="1770" y1="2135" x2="130" y2="2135" stroke="#a76712" stroke-width="2.25" marker-end="url(#seq-arr-gold)"/>
+  <circle cx="1770" cy="2135" r="3.6" fill="#a76712"/>
+  <text x="950" y="2126" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.1" font-weight="700" fill="#a76712" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">21. 补偿任务调用 release.lua（按 reservationId 幂等）</text>
+  <text x="950" y="2154" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">SISMEMBER released → 已释放返回 ALREADY_RELEASED；</text>
+  <text x="950" y="2173" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.7" fill="#4a635a" stroke="#fbf5e9" stroke-width="5" stroke-linejoin="round" paint-order="stroke">否则校验 totalStock：INCRBY stock + SADD released + XADD release-events</text>
+  <rect x="1228" y="2199" width="630" height="101" rx="16" fill="#fff3da" stroke="#e4c17d" stroke-width="1.3" filter="url(#seqItemShadow)"/>
+  <rect x="1228" y="2199" width="5" height="101" rx="2.5" fill="#a76712"/>
+  <text x="1246" y="2224" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.4" font-weight="700" fill="#6a4511">Reconciler：对账、重投、回补、暂停</text>
+  <text x="1246" y="2246" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#775c2e">INIT/PUBLISHED 滞留 &gt;30s → 同 messageId 重投</text>
+  <text x="1246" y="2265" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#775c2e">EXPIRED 未回补 → 重试 release.lua；成功后推进 RELEASED</text>
+  <text x="1246" y="2284" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12" fill="#775c2e">reconcile_gap / stock_gap &gt; 0 → 告警并暂停活动预扣</text>
+  <rect x="84" y="2320" width="1732" height="64" rx="15" fill="#fae7e2" stroke="#e2b2a7" stroke-width="1.25" filter="url(#seqItemShadow)"/>
+  <rect x="84" y="2320" width="5" height="64" rx="2.5" fill="#ac3d32"/>
+  <text x="104" y="2347" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12.4" font-weight="600" fill="#8d3228">最终失败返回：若最终无法落单且补偿释放完成，客户端查询得到 409 SOLD_OUT / FAILED；若原请求已落单，重试返回原订单而不是重复扣减。</text>
+  <text x="104" y="2367" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12.4" font-weight="400" fill="#8d3228">重复/重放：MQ 重复投递 → MySQL 对账表幂等 ACK；客户端同 Idempotency-Key 重试 → Redis REPLAY / MySQL 唯一约束保证只生成一张订单。</text>
+  <rect x="40" y="2406" width="1820" height="118" rx="24" fill="url(#seqDark)" filter="url(#seqShadow)"/>
+  <rect x="70" y="2424" width="574.6666666666666" height="82" rx="14" fill="#ffffff" fill-opacity=".06" stroke="#fff6e6" stroke-opacity=".13"/>
+  <text x="88" y="2451" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.8" font-weight="700" fill="#ffe1a7">消息队列语义</text>
+  <text x="88" y="2475" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.8" fill="rgba(248,239,223,.84)">Relay 先落 MySQL 台账 INIT 再发布 MQ</text>
+  <text x="88" y="2494" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.8" fill="rgba(248,239,223,.84)">至少一次投递；重复由 messageId + 唯一键消化</text>
+  <rect x="662.6666666666666" y="2424" width="574.6666666666666" height="82" rx="14" fill="#ffffff" fill-opacity=".06" stroke="#fff6e6" stroke-opacity=".13"/>
+  <text x="680.6666666666666" y="2451" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.8" font-weight="700" fill="#ffe1a7">MySQL 最终防线</text>
+  <text x="680.6666666666666" y="2475" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.8" fill="rgba(248,239,223,.84)">库存条件 UPDATE + 唯一订单 + 对账状态同事务</text>
+  <text x="680.6666666666666" y="2494" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.8" fill="rgba(248,239,223,.84)">提交后才 ACK；失败回滚并由重试/死信补偿</text>
+  <rect x="1255.3333333333333" y="2424" width="574.6666666666666" height="82" rx="14" fill="#ffffff" fill-opacity=".06" stroke="#fff6e6" stroke-opacity=".13"/>
+  <text x="1273.3333333333333" y="2451" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="13.8" font-weight="700" fill="#ffe1a7">结果口径</text>
+  <text x="1273.3333333333333" y="2475" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.8" fill="rgba(248,239,223,.84)">202 处理中 ≠ 抢购成功</text>
+  <text x="1273.3333333333333" y="2494" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="11.8" fill="rgba(248,239,223,.84)">正式成功 = 订单 PENDING_PAYMENT；失败可追踪、可补偿</text>
+  <text x="950" y="2558" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="12.1" fill="#71847d">说明：本图为生产演进目标设计；当前仓库实际运行的是 SQLite 单机实现，其时序见图③，二者数据口径一致但运行时组件不同。</text>
+</svg>

@@ -65,7 +65,8 @@ npm run test:stress  # 隔离 HTTP 压测，写 docs/evidence/stress-report.json
 npm run test:e2e     # 真实 Chrome E2E，需服务已启动且使用干净隔离库
 npm run capture:manual       # 隔离库操作生成产品使用说明截图（配合 BASE_URL / CAPTURE_MODE）
 npm run render:architecture  # 从 SVG 导出高清系统架构图 PNG
-npm run render:flash-sale-diagrams  # 导出高并发分流图与 MySQL 对账模型图 PNG
+npm run generate:sequence-diagrams  # 生成三张端到端秒杀时序图 SVG
+npm run render:flash-sale-diagrams  # 导出高并发分流/对账模型/三张时序图 PNG
 npm run db:reset     # 破坏性：停服后重建演示库
 ```
 
@@ -93,7 +94,8 @@ npm run db:reset     # 破坏性：停服后重建演示库
 | `scripts/e2e.mjs` | 真实 Chrome/Edge 操作与截图验收 |
 | `scripts/capture-manual.mjs` | 主流程 21 张 + 短 TTL 过期态 2 张产品使用说明截图 |
 | `scripts/render-architecture.mjs` | 将架构 SVG 用真实 Chrome 导出为 2× 高清 PNG |
-| `scripts/render-high-concurrency-diagrams.mjs` | 导出高并发分流架构图与 MySQL 库存/对账模型图 PNG |
+| `scripts/generate-sequence-diagrams.mjs` | 生成三张端到端秒杀时序图（入口预扣 / 异步落单与补偿 / 当前单机实现）SVG |
+| `scripts/render-high-concurrency-diagrams.mjs` | 导出高并发分流、MySQL 对账模型与三张时序图 PNG |
 | `docs/产品功能使用文档.md` | 图文产品功能使用说明（23 张操作截图、口径、提示、边界） |
 | `observability/*` | Prometheus、Alertmanager、Grafana 配置与看板 |
 
@@ -121,7 +123,7 @@ npm run db:reset     # 破坏性：停服后重建演示库
 
 ## 秒杀功能实现详解（重点）
 
-> **先划清边界，再谈高并发**：当前仓库**已经实际运行并验收**的是“Fastify + SQLite WAL 单机强一致参考实现”；下面从“分流 → Redis → 消息队列 → MySQL 库存表 → MySQL 消息对账表 → 补偿对账”展开的是**生产演进目标架构与实现蓝图（设计，尚未在本仓库部署/压测）**。两者共用同一套业务口径：不超卖、一人一单、幂等、支付与过期互斥、库存只释放一次、库存恒等式可对账。不能把本节设计当成当前可用的 Redis / MQ / MySQL 运行时能力。
+> **先划清边界，再谈高并发**：当前仓库**已经实际运行并验收**的是“Fastify + SQLite WAL 单机强一致参考实现”；下面从“分流 → Redis → 消息队列 → MySQL 库存表 → MySQL 消息对账表 → 补偿对账”展开的是**生产演进目标架构与实现蓝图（设计，尚未在本仓库部署/压测）**。两者共用同一套业务口径：不超卖、一人一单、幂等、支付与过期互斥、库存只释放一次、库存恒等式可对账。不能把本节设计当成当前可用的 Redis / MQ / MySQL 运行时能力。**从用户点击抢购到成功/失败的完整时序图见第 11 小节。**
 
 | 能力 | 当前仓库实际状态 | 生产演进目标（本节设计） |
 | --- | --- | --- |
@@ -635,6 +637,76 @@ GROUP BY m.flash_sale_id;
 4. **接入支付与超时关单**：模拟/沙箱支付回调幂等、延迟消息 + 扫描、Redis/MySQL 双回补对账，完成故障注入。
 5. **按压测门禁灰度扩量**：做完单组件与端到端 1.5–2 倍峰值压测、Redis/MQ/DB 故障演练与对账清零后再扩活动；在此之前 README 不宣称生产大促容量或 SLA。
 
+### 11. 端到端时序图：从用户点击抢购到成功 / 失败
+
+下面三张时序图按“同步入口 → 异步入库/补偿 → 当前实际单机实现”拆分。**图①、②是生产演进目标设计，当前未部署 Redis/MQ/MySQL；图③对应当前仓库真实可运行代码。** 读图时先看请求在哪个环节被限流/幂等拦截，再看结果何时才是真正的“抢购成功”。
+
+#### 11.1 图①：点击抢购 → 网关限流 → Redis Lua 原子预扣
+
+![时序图①：点击抢购到入口限流与 Redis 原子预扣](docs/assets/architecture/flash-sale-sequence-entry.png)
+
+> 图源：[flash-sale-sequence-entry.svg](docs/assets/architecture/flash-sale-sequence-entry.svg)
+
+链路重点：
+
+1. **点击即生成幂等键并禁用按钮**：同一个确认窗口内网络失败重试继续带同一 `Idempotency-Key`；成功后的新购买意图才换键。客户端只提交 `quantity` 与请求头，价格、限购、时间窗以服务端预热数据为准。
+2. **网关先分流/限流**：鉴权、IP/用户/活动级限流、可选等待室签名令牌。被限流/排队/非法令牌在网关直接 `429`、排队状态或 `403`，**不消耗 Redis、MQ、MySQL 资源**，请求链路立即结束。
+3. **入口服务调用 Redis Lua**（`EVALSHA reserve.lua`）：一次脚本内依次做 `userId:idemKey` 幂等查重 → 每人限购 `bought` 校验 → `stock` 库存判断；成功才执行 `DECRBY stock + HINCRBY bought + HSET idem + XADD reservations`。
+4. **同步失败分支**：`SOLD_OUT / USER_LIMITED / IDEM_CONFLICT / NOT_STARTED / PAUSED` 不扣库存、不写幂等、不写 Stream；入口按返回码映射为 `409` 业务错误或排队/降级提示，经网关返回浏览器。同键同参数命中 `REPLAY` 返回原 `reservationId`，不重复扣减；**幂等重放优先于“已购买/已售罄”判断**。
+5. **预占成功只返回 `202 Accepted {reservationId, status:"PROCESSING"}`**：表示资格已预占、`RESERVED` 事件已进入 Redis Stream；**UX 显示“处理中/排队落单”，不能提前显示“抢购成功”**。浏览器继续按 `reservationId` 或幂等键轮询/查询订单。
+6. Redis 不可用、MQ 堆积超阈值：入口快速失败/暂停预扣/只读排队，**不裸退到 MySQL 直连流量**；背压与资格未决数量必须观测。
+
+#### 11.2 图②：Redis Stream → Relay → MQ → MySQL 落单成功 / 失败 / 补偿
+
+![时序图②：MQ 异步入库到成功失败与补偿](docs/assets/architecture/flash-sale-sequence-order.png)
+
+> 图源：[flash-sale-sequence-order.svg](docs/assets/architecture/flash-sale-sequence-order.svg)
+
+链路重点：
+
+1. **Relay 读 Stream 并先落 MySQL 消息对账表**：`XREADGROUP relay-group` 读取 `RESERVED` 事件；先 `INSERT flash_sale_message_reconcile(... state='INIT')`，再利用 `UNIQUE(message_id)` / 条件更新推进 `PUBLISHED`、记录 topic/partition/offset，最后 XACK Redis Stream。`INIT`/`PUBLISHED` 滞留超期由 Reconciler 使用**同一 `messageId`** 重投。
+2. **MQ 至少一次投递**：发布 `flashdrop.reserve.v1`，以 `saleId` 分区；Broker ACK 后才把台账置 `PUBLISHED`。ACK 丢失允许重发；消费者按 `messageId` 幂等消化重复/延迟/乱序消息。
+3. **消费者单个 MySQL 事务（成功路径）**：
+   - 校验消息字段并分流：已是 `ORDER_CREATED/PAID/EXPIRED/RELEASED` 直接 ACK；`DEAD_LETTER` 不自动落单。
+   - `BEGIN` → `INSERT reconcile(state='CONSUMED') ... ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)` → 按 `LAST_INSERT_ID()` 锁实际台账行，确认返回的 `message_id` 等于当前消息。
+   - 条件预占库存：`UPDATE flash_sale_stock SET locked_stock=locked_stock+qty ... WHERE flash_sale_id=? AND total_stock-locked_stock-sold_stock >= qty`；`affected_rows=0` 进入库存不足失败分支。
+   - 插入 `flash_sale_order`（`status='PENDING_PAYMENT'`，`UNIQUE(flash_sale_id,user_id)`、`UNIQUE(user_id,idem_key)`、`CHECK` 兜底），推进对账 `ORDER_CREATED`，`COMMIT` 成功后才 ACK MQ。
+4. **成功结果**：浏览器查询读到正式订单，返回 `201/200 {orderNo, status:"PENDING_PAYMENT", expiresAt}`，提示“好物已为你锁定”并进入支付倒计时。**抢购成功=已创建待支付订单，不是已支付**；后续模拟支付 `PENDING_PAYMENT→PAID`，或到期 `EXPIRED` 并只回补一次库存。
+5. **失败/竞争分支**：库存条件更新 0 行、唯一/CHECK 冲突或不可恢复字段错误导致 `ROLLBACK`，不留下半成品库存或订单。瞬时故障由 MQ 重试；不可恢复错误落 `DEAD_LETTER`（`last_error`、`retry_count`、告警、人工/工具重放），补偿器调用 `release.lua` 幂等回补 Redis 库存（`SISMEMBER released` 防重复，`INCRBY` 后不超过 `totalStock`）。
+6. **幂等贯穿全链路**：浏览器同 `Idempotency-Key` 重试 → Redis `REPLAY` 原资格；MQ 重复投递 → MySQL 台账状态直接 ACK/唯一键防重复订单；提交后 ACK 前崩溃 → 重投读到 `ORDER_CREATED` 幂等返回原订单。
+
+#### 11.3 图③：当前仓库实际运行链路（Fastify + SQLite WAL）
+
+![时序图③：当前实际实现从点击抢购到 SQLite 落单](docs/assets/architecture/flash-sale-sequence-single-node.png)
+
+> 图源：[flash-sale-sequence-single-node.svg](docs/assets/architecture/flash-sale-sequence-single-node.svg)。对应代码：`public/app.js`、`server/src/app.ts`、`server/src/routes/shop.ts`、`server/src/service.ts`、`server/src/db.ts`、`server/src/metrics.ts`。
+
+当前已实跑代码的真实顺序：
+
+1. 浏览器 `POST /api/activities/:id/orders`，带 Cookie、`X-Requested-With: flashdrop-web`、`Content-Type: application/json`、`Idempotency-Key`；点击后禁用按钮。
+2. Fastify `onRequest` 生成请求/trace 标识，校验来源头/媒体类型/请求体上限、解析会话；再 `requireUser`，执行**每用户固定窗口限流**（默认 30 次/10 秒，先计数再业务）。未登录 `401`、非法来源 `403`、媒体类型错误 `415`、超限 `429` 均在业务/SQLite 之前结束。
+3. 路由解析参数与幂等键，调用 `FlashSaleService.createOrder`；Service 先 `expireDueOrders(now)` 清理到期未支付订单（条件 `UPDATE→EXPIRED` 并回补一次库存），再进入 `BEGIN IMMEDIATE` 写事务。
+4. 事务内顺序：**① 按 `(user_id, idempotency_key)` 幂等查重**（同活动同数量重放原单 `200 replayed:true`；不同参数 `IDEMPOTENCY_CONFLICT`）→ ② 校验活动存在/时间窗/该用户已有订单/每人限购 → ③ **条件扣减库存** `UPDATE flash_sales SET remaining_stock=remaining_stock-? WHERE id=? AND remaining_stock>=?`（0 行→`SOLD_OUT`）→ ④ `INSERT orders(... PENDING_PAYMENT, expires_at)`（`UNIQUE(flash_sale_id,user_id)`、`UNIQUE(user_id,idempotency_key)`、`CHECK` 金额/库存/状态时间）→ ⑤ `COMMIT`。
+5. 任一步业务失败或约束冲突 `ROLLBACK`，路由统一返回受控错误 JSON：`SOLD_OUT / ALREADY_PURCHASED / LIMIT_EXCEEDED / IDEMPOTENCY_CONFLICT / ORDER_CONFLICT` 等，不暴露堆栈。
+6. 成功提交后返回 `201`（重放 `200`）+ `X-Request-Id/X-Trace-Id/X-Server-Time/RateLimit-*`，前端显示“好物已为你锁定”待支付面板；同时写指标与脱敏请求日志。后续模拟支付与超时释放见[产品功能使用文档第 6 节](docs/产品功能使用文档.md#6-支付我的订单与超时释放)。
+
+> 当前仓库**没有** Redis、MQ 或 MySQL 运行时：图①/②是生产演进目标设计，图③是已实现并验证的单机版本。两者共享“限流先于业务、幂等先于库存、数据库最终约束、支付/过期互斥、库存只释放一次”的核心口径。
+
+#### 11.4 用户看到的状态与最终结果对照
+
+| 阶段/HTTP 结果 | 服务端事实 | 是否抢购成功 | 用户下一步 |
+| --- | --- | --- | --- |
+| 网关 `429 RATE_LIMITED` / 排队中 / `403` 非法令牌 | 网关/限流拒绝，未触达 Redis/MQ/MySQL | 否 | 按 `Retry-After` 等待；不要无界点击 |
+| Redis `SOLD_OUT` / `USER_LIMITED` / `IDEM_CONFLICT` / `NOT_STARTED` → 网关 `409` | 资格裁决失败；不扣库存、不写 Stream | 否 | 查看售罄/限购/活动时间提示；幂等冲突需重新打开确认弹窗 |
+| Redis `REPLAY` 或 MySQL 重复消息 | 同幂等键/同 `messageId` 已处理；重放原 `reservationId` 或订单 | 按原结果 | 不要换新键重试；查询原请求状态 |
+| `202 Accepted {reservationId, status:"PROCESSING"}` | Redis 资格已预占，事件已入 Stream，**订单尚未创建** | 尚未确定 | 按幂等键/`reservationId` 轮询；等待 `ORDER_CREATED` 或失败补偿 |
+| `201/200 {orderNo, status:"PENDING_PAYMENT"}` | MySQL 订单已创建、库存已锁定；或当前单机 SQLite 同义状态 | **是（抢购成功，待支付）** | 在 `expiresAt` 前完成模拟支付；超时自动 `EXPIRED` 释放库存 |
+| `PAID` 支付成功 | 订单已支付，`locked_stock→sold_stock`，GMV/去化率只按 `PAID` 统计 | 已成交 | 查看回执/我的订单 |
+| 异步库存不足/约束失败/死信并补偿完成 | 消费事务 `ROLLBACK`，台账 `DEAD_LETTER`，Redis 幂等回补；无订单 | 否（最终失败） | 查看最终失败提示；若原请求已落单则重试拿回原订单，不重复扣 |
+| `EXPIRED` 超时 | 订单超时未支付，库存只释放一次；同账号同活动不可再买 | 抢购成功但未成交 | 查看过期详情；库存可供其他用户 |
+
+> 时序图源：[flash-sale-sequence-entry.svg](docs/assets/architecture/flash-sale-sequence-entry.svg)、[flash-sale-sequence-order.svg](docs/assets/architecture/flash-sale-sequence-order.svg)、[flash-sale-sequence-single-node.svg](docs/assets/architecture/flash-sale-sequence-single-node.svg)；由 `npm run generate:sequence-diagrams` 生成 SVG、`npm run render:flash-sale-diagrams` 导出 2× PNG。
+
 ## 配置
 
 复制 `.env.example` 为 `.env` 后修改，重启生效；`.env` 已被 `.gitignore` 忽略。完整变量表与含义见 [docs/API.md](docs/API.md#配置变量) 或 `.env.example`。
@@ -730,6 +802,7 @@ $env:BASE_URL = 'http://127.0.0.1:3100'; npm run test:e2e
 - [docs/verification.md](docs/verification.md)：实测命令、结果、环境与未验证边界
 - [docs/assets/architecture/system-architecture.svg](docs/assets/architecture/system-architecture.svg) · [system-architecture.png](docs/assets/architecture/system-architecture.png)：系统架构图矢量源与高清导出
 - [flash-sale-production-flow.svg](docs/assets/architecture/flash-sale-production-flow.svg) · [flash-sale-reconciliation-model.svg](docs/assets/architecture/flash-sale-reconciliation-model.svg)：高并发秒杀分流架构图与 MySQL 库存/对账模型图源文件（对应 PNG 同名）
+- 端到端时序图：[flash-sale-sequence-entry.svg](docs/assets/architecture/flash-sale-sequence-entry.svg) · [flash-sale-sequence-order.svg](docs/assets/architecture/flash-sale-sequence-order.svg) · [flash-sale-sequence-single-node.svg](docs/assets/architecture/flash-sale-sequence-single-node.svg)（对应 PNG 同名）
 - [docs/superpowers/specs/2026-12-20-flashdrop-design.md](docs/superpowers/specs/2026-12-20-flashdrop-design.md)：本次设计取舍
 - [docs/superpowers/plans/2026-12-20-flashdrop-implementation.md](docs/superpowers/plans/2026-12-20-flashdrop-implementation.md)：实施计划
 - [stress-report.json](docs/evidence/stress-report.json) · [e2e-report.json](docs/evidence/e2e-report.json) · [prometheus-live-check.json](docs/evidence/prometheus-live-check.json)
