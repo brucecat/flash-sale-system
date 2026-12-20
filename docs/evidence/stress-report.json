@@ -1,0 +1,321 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-20T10:16:22.777Z",
+  "command": "npm run test:stress",
+  "environment": {
+    "platform": "win32 10.0.26200",
+    "architecture": "x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1260P",
+    "logicalCpus": 16,
+    "totalMemoryGiB": 15.7,
+    "node": "v24.22.3",
+    "sqlite": "node:sqlite (WAL)"
+  },
+  "input": {
+    "scenario": "all",
+    "users": 500,
+    "stock": 100,
+    "concurrency": 64
+  },
+  "allPassed": true,
+  "scenarios": [
+    {
+      "name": "flash",
+      "description": "500 个不同用户同时抢 100 件，每人限购 1 件",
+      "passed": true,
+      "config": {
+        "users": 500,
+        "stock": 100,
+        "concurrency": 64,
+        "activityId": 1
+      },
+      "results": {
+        "created": 100,
+        "soldOut": 400,
+        "unexpected": 0,
+        "totalRequests": 500
+      },
+      "invariants": {
+        "remaining": 0,
+        "locked": 100,
+        "paid": 0,
+        "total": 100,
+        "identityHolds": true,
+        "orderRows": 100,
+        "uniqueUsers": 100,
+        "uniqueOrderNos": 100
+      },
+      "latencyMs": {
+        "p50": 365.94,
+        "p90": 595.61,
+        "p95": 596.44,
+        "p99": 599.45,
+        "max": 600.18,
+        "average": 383.19
+      },
+      "throughputRps": 806.2,
+      "wallMs": 620.18,
+      "assertions": [
+        {
+          "name": "成功订单数等于库存",
+          "expected": 100,
+          "actual": 100,
+          "passed": true
+        },
+        {
+          "name": "售罄响应数等于请求数减库存",
+          "expected": 400,
+          "actual": 400,
+          "passed": true
+        },
+        {
+          "name": "非预期响应为零",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "库存恒等式成立",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "剩余库存与只扣一次一致",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "订单行数符合预期",
+          "expected": 100,
+          "actual": 100,
+          "passed": true
+        },
+        {
+          "name": "订单号全部唯一",
+          "expected": 100,
+          "actual": 100,
+          "passed": true
+        },
+        {
+          "name": "指标报告库存恒等差异为零",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "metrics": {
+        "inventoryViolations": 0,
+        "stockRemainingByActivity": {
+          "1": 0
+        },
+        "orderAttempts": {
+          "created": 100,
+          "sold_out": 400
+        },
+        "httpRequestsSample": [
+          "flashdrop_http_requests_total{method=\"POST\",route=\"/api/activities/:id/orders\",status_code=\"201\"} 100",
+          "flashdrop_http_requests_total{method=\"POST\",route=\"/api/activities/:id/orders\",status_code=\"409\"} 400"
+        ]
+      }
+    },
+    {
+      "name": "idempotency",
+      "description": "同一用户 24 次并发请求复用同一幂等键",
+      "passed": true,
+      "config": {
+        "users": 1,
+        "stock": 10,
+        "concurrency": 64,
+        "activityId": 1
+      },
+      "results": {
+        "created": 1,
+        "replayed": 23,
+        "unexpected": 0,
+        "uniqueOrderIds": 1,
+        "totalRequests": 24
+      },
+      "invariants": {
+        "remaining": 9,
+        "locked": 1,
+        "paid": 0,
+        "total": 10,
+        "identityHolds": true,
+        "orderRows": 1,
+        "uniqueUsers": 1,
+        "uniqueOrderNos": 1
+      },
+      "latencyMs": {
+        "p50": 40.95,
+        "p90": 41.74,
+        "p95": 41.81,
+        "p99": 42.3,
+        "max": 42.3,
+        "average": 41.15
+      },
+      "throughputRps": 540.1,
+      "wallMs": 44.44,
+      "assertions": [
+        {
+          "name": "同键并发只创建一单",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "其余请求全部幂等重放",
+          "expected": 23,
+          "actual": 23,
+          "passed": true
+        },
+        {
+          "name": "响应指向同一订单",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "库存恒等式成立",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "剩余库存与只扣一次一致",
+          "expected": 9,
+          "actual": 9,
+          "passed": true
+        },
+        {
+          "name": "订单行数符合预期",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "订单号全部唯一",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "指标报告库存恒等差异为零",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "metrics": {
+        "inventoryViolations": 0,
+        "stockRemainingByActivity": {
+          "1": 9
+        },
+        "orderAttempts": {
+          "created": 1,
+          "replayed": 23
+        },
+        "httpRequestsSample": [
+          "flashdrop_http_requests_total{method=\"POST\",route=\"/api/activities/:id/orders\",status_code=\"201\"} 1",
+          "flashdrop_http_requests_total{method=\"POST\",route=\"/api/activities/:id/orders\",status_code=\"200\"} 23"
+        ]
+      }
+    },
+    {
+      "name": "conflict",
+      "description": "同一用户 20 个并发请求使用不同幂等键",
+      "passed": true,
+      "config": {
+        "users": 1,
+        "stock": 10,
+        "concurrency": 64,
+        "activityId": 1
+      },
+      "results": {
+        "created": 1,
+        "alreadyPurchased": 19,
+        "unexpected": 0,
+        "totalRequests": 20
+      },
+      "invariants": {
+        "remaining": 9,
+        "locked": 1,
+        "paid": 0,
+        "total": 10,
+        "identityHolds": true,
+        "orderRows": 1,
+        "uniqueUsers": 1,
+        "uniqueOrderNos": 1
+      },
+      "latencyMs": {
+        "p50": 37.12,
+        "p90": 37.46,
+        "p95": 37.48,
+        "p99": 37.49,
+        "max": 37.49,
+        "average": 37
+      },
+      "throughputRps": 497.4,
+      "wallMs": 40.21,
+      "assertions": [
+        {
+          "name": "同用户不同键只成功一单",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "其余请求返回已购买",
+          "expected": 19,
+          "actual": 19,
+          "passed": true
+        },
+        {
+          "name": "库存恒等式成立",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "剩余库存与只扣一次一致",
+          "expected": 9,
+          "actual": 9,
+          "passed": true
+        },
+        {
+          "name": "订单行数符合预期",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "订单号全部唯一",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "指标报告库存恒等差异为零",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "metrics": {
+        "inventoryViolations": 0,
+        "stockRemainingByActivity": {
+          "1": 9
+        },
+        "orderAttempts": {
+          "created": 1,
+          "already_purchased": 19
+        },
+        "httpRequestsSample": [
+          "flashdrop_http_requests_total{method=\"POST\",route=\"/api/activities/:id/orders\",status_code=\"201\"} 1",
+          "flashdrop_http_requests_total{method=\"POST\",route=\"/api/activities/:id/orders\",status_code=\"409\"} 19"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+groups:
+  - name: flashdrop-availability
+    rules:
+      - alert: FlashdropTargetDown
+        expr: up{job="flashdrop"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          service: flashdrop
+        annotations:
+          summary: "FLASHDROP 指标目标不可达"
+          description: "Prometheus 已连续 30 秒无法抓取 {{ $labels.instance }} 的 /metrics，请检查进程、监听地址与网络。"
+          runbook: "docs/observability.md#故障排查与告警处置"
+
+      - alert: FlashdropHttp5xxRatioHigh
+        expr: |
+          (
+            sum(rate(flashdrop_http_requests_total{job="flashdrop",status_code=~"5.."}[2m]))
+            /
+            clamp_min(sum(rate(flashdrop_http_requests_total{job="flashdrop"}[2m])), 0.001)
+          ) > 0.02
+        for: 1m
+        labels:
+          severity: critical
+          service: flashdrop
+        annotations:
+          summary: "FLASHDROP 5xx 比例超过 2%"
+          description: "最近 2 分钟 5xx 响应占比 {{ $value | humanizePercentage }}，持续超过 1 分钟。请查看结构化错误日志与 trace_id。"
+          runbook: "docs/observability.md#故障排查与告警处置"
+
+      - alert: FlashdropP95LatencyHigh
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(flashdrop_http_request_duration_seconds_bucket{job="flashdrop"}[2m]))
+          ) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+          service: flashdrop
+        annotations:
+          summary: "FLASHDROP P95 请求延迟超过 500ms"
+          description: "最近 2 分钟服务端 P95 延迟为 {{ $value | humanizeDuration }}，持续超过 2 分钟。单机参考阈值仅作本地演示基线，不代表生产 SLA。"
+          runbook: "docs/observability.md#故障排查与告警处置"
+
+      - alert: FlashdropRateLimitSurge
+        expr: sum(rate(flashdrop_rate_limited_total{job="flashdrop"}[1m])) > 50
+        for: 1m
+        labels:
+          severity: warning
+          service: flashdrop
+        annotations:
+          summary: "FLASHDROP 限流拒绝快速上升"
+          description: "最近 1 分钟限流拒绝速率 {{ $value | humanize }} 次/秒，持续 1 分钟。请检查是否存在脚本刷接口或异常重试。"
+          runbook: "docs/observability.md#故障排查与告警处置"
+
+  - name: flashdrop-consistency
+    rules:
+      - alert: FlashdropInventoryInvariantViolation
+        expr: max(flashdrop_inventory_invariant_violations{job="flashdrop"}) > 0
+        for: 0s
+        labels:
+          severity: critical
+          service: flashdrop
+        annotations:
+          summary: "FLASHDROP 库存恒等式出现差异"
+          description: "检测到 {{ $value }} 个活动不满足 可售库存 + 待支付锁定 + 已支付 = 总库存。立即停止新建订单并核对订单与预占记录。"
+          runbook: "docs/observability.md#故障排查与告警处置"
+
+      - alert: FlashdropOverduePendingOrders
+        expr: max(flashdrop_overdue_pending_orders{job="flashdrop"}) > 0
+        for: 2m
+        labels:
+          severity: warning
+          service: flashdrop
+        annotations:
+          summary: "FLASHDROP 存在逾期未释放的待支付订单"
+          description: "已有 {{ $value }} 张已过支付截止时间的订单在 2 分钟内仍未被扫到 EXPIRED，请检查后台扫描器与数据库锁等待。"
+          runbook: "docs/observability.md#故障排查与告警处置"

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="AURA X 头戴式降噪耳机">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8e3d2"/><stop offset="1" stop-color="#87a899"/></linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#163b32"/><stop offset=".5" stop-color="#2d6255"/><stop offset="1" stop-color="#163b32"/></linearGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#254d43"/><stop offset="1" stop-color="#102d26"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="26" stdDeviation="24" flood-color="#0c2d25" flood-opacity=".38"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <circle cx="653" cy="150" r="130" fill="#f6f1df" opacity=".55"/>
+  <circle cx="110" cy="680" r="190" fill="#406c5e" opacity=".22"/>
+  <path d="M0 660 Q230 560 470 655 T800 590 V800 H0Z" fill="#f1ead6" opacity=".24"/>
+  <g filter="url(#shadow)">
+    <path d="M222 426V354c0-106 79-181 178-181s178 75 178 181v72" fill="none" stroke="url(#band)" stroke-width="48" stroke-linecap="round"/>
+    <path d="M243 391V351c0-94 69-156 157-156s157 62 157 156v40" fill="none" stroke="#70a696" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+    <rect x="138" y="354" width="150" height="278" rx="72" fill="url(#cup)"/>
+    <rect x="512" y="354" width="150" height="278" rx="72" fill="url(#cup)"/>
+    <rect x="165" y="378" width="96" height="228" rx="47" fill="#397264"/>
+    <rect x="539" y="378" width="96" height="228" rx="47" fill="#397264"/>
+    <rect x="181" y="403" width="64" height="177" rx="32" fill="#112d26" opacity=".66"/>
+    <rect x="555" y="403" width="64" height="177" rx="32" fill="#112d26" opacity=".66"/>
+    <circle cx="213" cy="486" r="13" fill="#f0b657"/>
+    <circle cx="587" cy="486" r="13" fill="#f0b657"/>
+    <rect x="190" y="602" width="55" height="84" rx="27" fill="#f4ecdc"/>
+    <rect x="555" y="602" width="55" height="84" rx="27" fill="#f4ecdc"/>
+    <rect x="292" y="343" width="216" height="24" rx="12" fill="#183f35"/>
+    <text x="400" y="322" text-anchor="middle" font-family="Georgia, serif" font-size="25" letter-spacing="7" fill="#173d33">AURA X</text>
+  </g>
+</svg>

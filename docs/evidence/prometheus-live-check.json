@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-20T10:06:42.069Z",
+  "passed": true,
+  "prometheus": {
+    "version": "2.55.1",
+    "buildInfoUrl": "http://127.0.0.1:9090/api/v1/status/buildinfo"
+  },
+  "app": {
+    "health": {
+      "status": "ok",
+      "db": "ok",
+      "time": 1797761190916,
+      "uptimeSeconds": 14,
+      "version": "1.0.0"
+    },
+    "generatedTraffic": {
+      "orderStatus": 201,
+      "orderNo": "FS-20261220-3789A05F24",
+      "payStatus": 200,
+      "payStatusValue": "PAID"
+    }
+  },
+  "scrape": {
+    "target": {
+      "health": "up",
+      "scrapeUrl": "http://127.0.0.1:3000/metrics",
+      "lastError": "",
+      "lastScrape": "2026-12-20T18:06:38.7693544+08:00"
+    }
+  },
+  "rules": {
+    "groups": [
+      "flashdrop-availability",
+      "flashdrop-consistency"
+    ],
+    "loadedCount": 6,
+    "names": [
+      "FlashdropTargetDown",
+      "FlashdropHttp5xxRatioHigh",
+      "FlashdropP95LatencyHigh",
+      "FlashdropRateLimitSurge",
+      "FlashdropInventoryInvariantViolation",
+      "FlashdropOverduePendingOrders"
+    ],
+    "health": [
+      [
+        {
+          "name": "FlashdropTargetDown",
+          "health": "ok",
+          "state": "inactive"
+        },
+        {
+          "name": "FlashdropHttp5xxRatioHigh",
+          "health": "ok",
+          "state": "inactive"
+        },
+        {
+          "name": "FlashdropP95LatencyHigh",
+          "health": "ok",
+          "state": "inactive"
+        },
+        {
+          "name": "FlashdropRateLimitSurge",
+          "health": "ok",
+          "state": "inactive"
+        }
+      ],
+      [
+        {
+          "name": "FlashdropInventoryInvariantViolation",
+          "health": "ok",
+          "state": "inactive"
+        },
+        {
+          "name": "FlashdropOverduePendingOrders",
+          "health": "ok",
+          "state": "inactive"
+        }
+      ]
+    ]
+  },
+  "queries": {
+    "up{job=\"flashdrop\"}": {
+      "expr": "up{job=\"flashdrop\"}",
+      "status": "success",
+      "resultType": "vector",
+      "values": [
+        {
+          "metric": {
+            "__name__": "up",
+            "instance": "flashdrop-local",
+            "job": "flashdrop"
+          },
+          "value": "1"
+        }
+      ]
+    },
+    "flashdrop_inventory_invariant_violations{job=\"flashdrop\"}": {
+      "expr": "flashdrop_inventory_invariant_violations{job=\"flashdrop\"}",
+      "status": "success",
+      "resultType": "vector",
+      "values": [
+        {
+          "metric": {
+            "__name__": "flashdrop_inventory_invariant_violations",
+            "instance": "flashdrop-local",
+            "job": "flashdrop"
+          },
+          "value": "0"
+        }
+      ]
+    },
+    "flashdrop_overdue_pending_orders{job=\"flashdrop\"}": {
+      "expr": "flashdrop_overdue_pending_orders{job=\"flashdrop\"}",
+      "status": "success",
+      "resultType": "vector",
+      "values": [
+        {
+          "metric": {
+            "__name__": "flashdrop_overdue_pending_orders",
+            "instance": "flashdrop-local",
+            "job": "flashdrop"
+          },
+          "value": "0"
+        }
+      ]
+    },
+    "flashdrop_activity_stock_remaining{job=\"flashdrop\"}": {
+      "expr": "flashdrop_activity_stock_remaining{job=\"flashdrop\"}",
+      "status": "success",
+      "resultType": "vector",
+      "values": [
+        {
+          "metric": {
+            "__name__": "flashdrop_activity_stock_remaining",
+            "activity_id": "1",
+            "instance": "flashdrop-local",
+            "job": "flashdrop"
+          },
+          "value": "66"
+        },
+        {
+          "metric": {
+            "__name__": "flashdrop_activity_stock_remaining",
+            "activity_id": "2",
+            "instance": "flashdrop-local",
+            "job": "flashdrop"
+          },
+          "value": "46"
+        },
+        {
+          "metric": {
+            "__name__": "flashdrop_activity_stock_remaining",
+            "activity_id": "3",
+            "instance": "flashdrop-local",
+            "job": "flashdrop"
+          },
+          "value": "60"
+        },
+        {
+          "metric": {
+            "__name__": "flashdrop_activity_stock_remaining",
+            "activity_id": "4",
+            "instance": "flashdrop-local",
+            "job": "flashdrop"
+          },
+          "value": "90"
+        },
+        {
+          "metric": {
+            "__name__": "flashdrop_activity_stock_remaining",
+            "activity_id": "5",
+            "instance": "flashdrop-local",
+            "job": "flashdrop"
+          },
+          "value": "0"
+        }
+      ]
+    },
+    "flashdrop_order_attempts_total{job=\"flashdrop\"}": {
+      "expr": "flashdrop_order_attempts_total{job=\"flashdrop\"}",
+      "status": "success",
+      "resultType": "vector",
+      "values": [
+        {
+          "metric": {
+            "__name__": "flashdrop_order_attempts_total",
+            "instance": "flashdrop-local",
+            "job": "flashdrop",
+            "result": "created"
+          },
+          "value": "1"
+        }
+      ]
+    },
+    "flashdrop_payment_attempts_total{job=\"flashdrop\"}": {
+      "expr": "flashdrop_payment_attempts_total{job=\"flashdrop\"}",
+      "status": "success",
+      "resultType": "vector",
+      "values": [
+        {
+          "metric": {
+            "__name__": "flashdrop_payment_attempts_total",
+            "instance": "flashdrop-local",
+            "job": "flashdrop",
+            "result": "paid"
+          },
+          "value": "1"
+        }
+      ]
+    },
+    "sum(flashdrop_http_requests_total{job=\"flashdrop\"})": {
+      "expr": "sum(flashdrop_http_requests_total{job=\"flashdrop\"})",
+      "status": "success",
+      "resultType": "vector",
+      "values": [
+        {
+          "metric": {},
+          "value": "6"
+        }
+      ]
+    }
+  },
+  "assertion": {
+    "up": "1",
+    "targetHealth": "up",
+    "loadedAlerts": 6,
+    "activity1RemainingStock": "66",
+    "paidOutcome": "1"
+  }
+}

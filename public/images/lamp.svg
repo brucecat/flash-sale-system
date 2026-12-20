@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="栖木包豪斯阅读台灯">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6e4b8"/><stop offset="1" stop-color="#d99a55"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop stop-color="#fffbe2" stop-opacity=".95"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8f4f2e"/><stop offset="1" stop-color="#4a281b"/></linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1f5144"/><stop offset="1" stop-color="#0e332a"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="22" stdDeviation="22" flood-color="#623613" flood-opacity=".3"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <circle cx="400" cy="375" r="280" fill="url(#glow)" opacity=".8"/>
+  <circle cx="650" cy="135" r="95" fill="#f9efd2" opacity=".55"/>
+  <path d="M0 640 Q240 560 470 640 T800 585 V800 H0Z" fill="#b77642" opacity=".27"/>
+  <g filter="url(#shadow)">
+    <ellipse cx="407" cy="663" rx="206" ry="36" fill="url(#wood)"/>
+    <ellipse cx="407" cy="650" rx="175" ry="25" fill="#b06d40"/>
+    <rect x="382" y="401" width="26" height="246" rx="13" fill="#2e6b59"/>
+    <rect x="393" y="403" width="7" height="234" rx="3" fill="#82b6a2" opacity=".65"/>
+    <circle cx="395" cy="420" r="25" fill="#173f35"/>
+    <circle cx="395" cy="420" r="10" fill="#efb458"/>
+    <path d="M245 385 L395 226" stroke="#2e6b59" stroke-width="22" stroke-linecap="round"/>
+    <path d="M255 371 L385 231" stroke="#85b7a2" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+    <path d="M259 200 H484 L532 406 H204 Z" fill="url(#shade)"/>
+    <path d="M204 406 H532 L545 447 H192 Z" fill="#efb458"/>
+    <ellipse cx="368" cy="449" rx="124" ry="24" fill="#fff1b3" opacity=".88"/>
+    <path d="M366 492 L265 646 H455 Z" fill="#fff5bd" opacity=".22"/>
+    <rect x="346" y="530" width="85" height="92" rx="9" fill="#f8edd9" transform="rotate(-7 388 576)"/>
+    <path d="M366 562h48M366 579h35" stroke="#bb8b5e" stroke-width="6" stroke-linecap="round" transform="rotate(-7 388 576)"/>
+  </g>
+</svg>

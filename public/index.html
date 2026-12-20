@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="闪物 FLASHDROP 电商秒杀系统：限时好物、透明库存、实时可观测。">
+  <meta name="theme-color" content="#143a30">
+  <title>闪物 FLASHDROP · 把心动留在手慢之前</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="announcement" role="status">
+    <div class="announcement-inner">
+      <span class="announcement-dot" aria-hidden="true"></span>
+      <span>今日 20:00 会员专场预告 · 正品保障 · 限时好价 · 未支付订单到期自动释放库存</span>
+      <span class="announcement-mark" aria-hidden="true">FLASHDROP / 2026</span>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#/" aria-label="闪物 FLASHDROP 首页">
+        <span class="brand-mark" aria-hidden="true">闪</span>
+        <span class="brand-copy"><strong>FLASHDROP</strong><small>闪物 · 限时好物</small></span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="#/" data-nav="home" class="nav-link">正在抢购</a>
+        <a href="#/orders" data-nav="orders" class="nav-link">我的订单</a>
+        <a href="#/admin" data-nav="admin" class="nav-link" hidden>运营台</a>
+      </nav>
+      <div id="auth-area" class="auth-area"></div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div id="app" class="app-shell" aria-live="polite">
+      <div class="skeleton-page">
+        <div class="skeleton skeleton-hero"></div>
+        <div class="skeleton-cards">
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">闪</span>
+        <div><strong>闪物 FLASHDROP</strong><p>把值得拥有的日常，留给刚好在场的你。</p></div>
+      </div>
+      <div class="footer-links">
+        <a href="#/">商城首页</a>
+        <a href="#/orders">我的订单</a>
+        <a href="#/admin">运营台</a>
+        <a href="/metrics" target="_blank" rel="noopener">指标端点</a>
+      </div>
+      <p class="footer-note">本地演示系统 · 模拟支付，不产生真实扣款 · 单机 SQLite 强一致参考实现</p>
+    </div>
+  </footer>
+
+  <div id="modal-root"></div>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

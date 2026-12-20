@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-20T10:16:42.076Z",
+  "command": "npm run test:e2e",
+  "baseUrl": "http://127.0.0.1:3100",
+  "passed": true,
+  "environment": {
+    "browser": "159.0.8154.60",
+    "node": "v24.22.3",
+    "platform": "win32",
+    "viewportDesktop": "1440x1000",
+    "viewportMobile": "390x844"
+  },
+  "checks": 11,
+  "checksPassed": 11,
+  "steps": [
+    {
+      "name": "桌面首页：标题、活动卡片、图片与无横向溢出",
+      "passed": true,
+      "durationMs": 1526
+    },
+    {
+      "name": "登录弹窗：演示买家一键登录并保持会话",
+      "passed": true,
+      "durationMs": 485
+    },
+    {
+      "name": "确认抢购弹窗：提交订单并显示待支付倒计时",
+      "passed": true,
+      "durationMs": 870
+    },
+    {
+      "name": "模拟支付：成功回执包含订单号与实付金额",
+      "passed": true,
+      "durationMs": 630
+    },
+    {
+      "name": "我的订单：已支付状态、刷新保持订单与会话",
+      "passed": true,
+      "durationMs": 432
+    },
+    {
+      "name": "权限切换：退出买家并以运营管理员登录",
+      "passed": true,
+      "durationMs": 985
+    },
+    {
+      "name": "运营台：GMV 口径、实时可观测面板与库存恒等差异为零",
+      "passed": true,
+      "durationMs": 790
+    },
+    {
+      "name": "新建秒杀活动：校验输入并写审计日志",
+      "passed": true,
+      "durationMs": 932
+    },
+    {
+      "name": "新活动同步商城：首页即将开场出现 ¥123.45 限量 15 件",
+      "passed": true,
+      "durationMs": 763
+    },
+    {
+      "name": "移动端 390×844：响应式布局、图片与无横向溢出",
+      "passed": true,
+      "durationMs": 596
+    },
+    {
+      "name": "移动端登录弹窗：底部面板不溢出且可键盘关闭",
+      "passed": true,
+      "durationMs": 441
+    }
+  ],
+  "observed": {
+    "orderNo": "FS-20261220-60218D637A",
+    "activityId": "6",
+    "productId": 3
+  },
+  "screenshots": [
+    {
+      "name": "01-home-hero.png",
+      "path": "docs/assets/screenshots/01-home-hero.png"
+    },
+    {
+      "name": "02-home-full.png",
+      "path": "docs/assets/screenshots/02-home-full.png"
+    },
+    {
+      "name": "03-auth-modal.png",
+      "path": "docs/assets/screenshots/03-auth-modal.png"
+    },
+    {
+      "name": "04-purchase-confirm.png",
+      "path": "docs/assets/screenshots/04-purchase-confirm.png"
+    },
+    {
+      "name": "05-order-pending.png",
+      "path": "docs/assets/screenshots/05-order-pending.png"
+    },
+    {
+      "name": "06-payment-success.png",
+      "path": "docs/assets/screenshots/06-payment-success.png"
+    },
+    {
+      "name": "07-orders.png",
+      "path": "docs/assets/screenshots/07-orders.png"
+    },
+    {
+      "name": "08-admin.png",
+      "path": "docs/assets/screenshots/08-admin.png"
+    },
+    {
+      "name": "09-admin-create.png",
+      "path": "docs/assets/screenshots/09-admin-create.png"
+    },
+    {
+      "name": "10-admin-after-create.png",
+      "path": "docs/assets/screenshots/10-admin-after-create.png"
+    },
+    {
+      "name": "11-home-after-create.png",
+      "path": "docs/assets/screenshots/11-home-after-create.png"
+    },
+    {
+      "name": "12-mobile-home.png",
+      "path": "docs/assets/screenshots/12-mobile-home.png"
+    },
+    {
+      "name": "13-mobile-full.png",
+      "path": "docs/assets/screenshots/13-mobile-full.png"
+    },
+    {
+      "name": "14-mobile-auth.png",
+      "path": "docs/assets/screenshots/14-mobile-auth.png"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "error": null
+}

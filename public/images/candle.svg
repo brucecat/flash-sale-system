@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="旷野雪松琥珀香氛蜡烛">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#234c48"/><stop offset="1" stop-color="#0f2928"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop stop-color="#ffd78a" stop-opacity=".65"/><stop offset="1" stop-color="#ffd78a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="jar" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6d422c"/><stop offset=".5" stop-color="#3f2419"/><stop offset="1" stop-color="#26150f"/></linearGradient>
+    <linearGradient id="label" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5e6c9"/><stop offset="1" stop-color="#ddc398"/></linearGradient>
+    <filter id="shadow" x="-40%" y="-30%" width="180%" height="180%"><feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#020d0c" flood-opacity=".5"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <circle cx="400" cy="350" r="300" fill="url(#glow)" opacity=".85"/>
+  <circle cx="653" cy="137" r="82" fill="none" stroke="#d8c698" stroke-width="2" opacity=".45"/>
+  <circle cx="653" cy="137" r="55" fill="#e2cc97" opacity=".17"/>
+  <path d="M0 640 Q220 550 450 633 T800 575 V800 H0Z" fill="#081f1e" opacity=".45"/>
+  <g opacity=".35" fill="#b3c7a7">
+    <path d="M74 646l40-139 32 139Z"/><path d="M125 655l58-191 46 191Z"/><path d="M611 663l55-173 44 173Z"/><path d="M659 646l34-110 34 110Z"/>
+  </g>
+  <g filter="url(#shadow)">
+    <ellipse cx="400" cy="654" rx="207" ry="43" fill="#091f1d" opacity=".6"/>
+    <rect x="240" y="330" width="320" height="310" rx="42" fill="url(#jar)"/>
+    <ellipse cx="400" cy="330" rx="160" ry="38" fill="#2d1a13"/>
+    <ellipse cx="400" cy="333" rx="134" ry="26" fill="#eedcb9"/>
+    <path d="M398 325c-12-38 4-53 2-85 30 40 18 61-2 85Z" fill="#ffcb65"/>
+    <path d="M399 320c-5-21 1-33 1-48 14 21 10 34-1 48Z" fill="#fff5c3"/>
+    <rect x="279" y="421" width="242" height="162" rx="16" fill="url(#label)"/>
+    <text x="400" y="470" text-anchor="middle" font-family="Georgia, serif" font-size="24" letter-spacing="5" fill="#1c3d36">FLASHDROP</text>
+    <path d="M362 546l38-55 38 55M369 535h62" fill="none" stroke="#245243" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="400" y="572" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="3" fill="#6f513b">CEDAR · AMBER</text>
+    <path d="M282 330v302" stroke="#f5e6c9" stroke-width="8" opacity=".1"/>
+    <path d="M238 450c-15 71-5 122 18 166" fill="none" stroke="#b0835e" stroke-width="4" opacity=".3"/>
+  </g>
+</svg>

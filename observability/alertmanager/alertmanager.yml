@@ -1,0 +1,24 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: default-webhook
+  group_by: ['alertname', 'severity', 'service']
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+
+receivers:
+  - name: default-webhook
+    webhook_configs:
+      # 本地占位接收端；接入飞书/钉钉/企业微信/Incident 平台时替换为对应 webhook 或集成。
+      - url: 'http://host.docker.internal:5001/flashdrop-alerts'
+        send_resolved: true
+
+inhibit_rules:
+  - source_matchers:
+      - severity="critical"
+      - alertname="FlashdropTargetDown"
+    target_matchers:
+      - service="flashdrop"
+    equal: ['service']
