@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T10:16:42.076Z",
+  "generatedAt": "2026-12-20T11:12:45.095Z",
   "command": "npm run test:e2e",
   "baseUrl": "http://127.0.0.1:3100",
   "passed": true,
@@ -17,61 +17,61 @@
     {
       "name": "桌面首页：标题、活动卡片、图片与无横向溢出",
       "passed": true,
-      "durationMs": 1526
+      "durationMs": 1649
     },
     {
       "name": "登录弹窗：演示买家一键登录并保持会话",
       "passed": true,
-      "durationMs": 485
+      "durationMs": 515
     },
     {
       "name": "确认抢购弹窗：提交订单并显示待支付倒计时",
       "passed": true,
-      "durationMs": 870
+      "durationMs": 776
     },
     {
       "name": "模拟支付：成功回执包含订单号与实付金额",
       "passed": true,
-      "durationMs": 630
+      "durationMs": 503
     },
     {
       "name": "我的订单：已支付状态、刷新保持订单与会话",
       "passed": true,
-      "durationMs": 432
+      "durationMs": 736
     },
     {
       "name": "权限切换：退出买家并以运营管理员登录",
       "passed": true,
-      "durationMs": 985
+      "durationMs": 966
     },
     {
       "name": "运营台：GMV 口径、实时可观测面板与库存恒等差异为零",
       "passed": true,
-      "durationMs": 790
+      "durationMs": 721
     },
     {
       "name": "新建秒杀活动：校验输入并写审计日志",
       "passed": true,
-      "durationMs": 932
+      "durationMs": 812
     },
     {
       "name": "新活动同步商城：首页即将开场出现 ¥123.45 限量 15 件",
       "passed": true,
-      "durationMs": 763
+      "durationMs": 709
     },
     {
       "name": "移动端 390×844：响应式布局、图片与无横向溢出",
       "passed": true,
-      "durationMs": 596
+      "durationMs": 619
     },
     {
       "name": "移动端登录弹窗：底部面板不溢出且可键盘关闭",
       "passed": true,
-      "durationMs": 441
+      "durationMs": 416
     }
   ],
   "observed": {
-    "orderNo": "FS-20261220-60218D637A",
+    "orderNo": "FS-20261220-0D2545906C",
     "activityId": "6",
     "productId": 3
   },

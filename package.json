@@ -15,6 +15,8 @@
     "test": "tsx --test server/test/*.test.ts",
     "test:stress": "tsx server/scripts/stress.ts",
     "test:e2e": "node scripts/e2e.mjs",
+    "capture:manual": "node scripts/capture-manual.mjs",
+    "render:architecture": "node scripts/render-architecture.mjs",
     "db:reset": "tsx server/scripts/reset-db.ts"
   },
   "dependencies": {

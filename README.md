@@ -2,6 +2,8 @@
 
 一套可本地完整运行、可验证交易不变量、可隔离压测、自带可观测体系的电商秒杀系统。依据 `E-commerce_kill` 的方案设计/功能使用文档实现，并补齐其明确列为未实现的可观测与压测能力。
 
+**图文文档**：[产品功能使用文档（23 张真实操作截图）](docs/产品功能使用文档.md) · [API 参考](docs/API.md) · [可观测性与运维手册](docs/observability.md) · [验收记录](docs/verification.md)
+
 ![FLASHDROP 商城首页](docs/assets/screenshots/01-home-hero.png)
 
 ## 亮点
@@ -11,6 +13,7 @@
 - **原生中文 SPA**：暖纸色 × 深墨绿 × 信号橙视觉体系，本地 SVG 商品图，无内联脚本/样式/事件，严格 CSP，桌面与 390px 移动端可用。
 - **可观测性**：Prometheus 指标、结构化脱敏 JSON 日志、请求 ID 与 W3C Trace Context、运营审计、实时观测面板、Grafana 看板、Alertmanager 告警配置。
 - **可复现验证**：27 项自动化测试、隔离真实 HTTP 压测、Playwright-core 真实 Chrome 端到端验收、Prometheus 实际抓取记录，证据全部在 `docs/evidence/`。
+- **完整图文使用文档**：系统架构图、23 张真实 Chrome 操作截图、逐步产品功能说明、口径与异常提示，见 [docs/产品功能使用文档.md](docs/产品功能使用文档.md)。
 
 > 边界先行：这是文档选定的**单机参考实现**，不是可直接承接大促流量的分布式集群。未部署 Redis Lua 预扣、MQ 削峰、MySQL 多活与真实支付。共享远端中间件凭证未写入仓库，也不作为运行前提。
 
@@ -60,6 +63,8 @@ npm start            # 启动构建后的服务
 npm test             # 隔离临时库的自动化测试
 npm run test:stress  # 隔离 HTTP 压测，写 docs/evidence/stress-report.json
 npm run test:e2e     # 真实 Chrome E2E，需服务已启动且使用干净隔离库
+npm run capture:manual       # 隔离库操作生成产品使用说明截图（配合 BASE_URL / CAPTURE_MODE）
+npm run render:architecture  # 从 SVG 导出高清系统架构图 PNG
 npm run db:reset     # 破坏性：停服后重建演示库
 ```
 
@@ -67,33 +72,9 @@ npm run db:reset     # 破坏性：停服后重建演示库
 
 ## 架构
 
-```mermaid
-flowchart LR
-    subgraph Browser["浏览器 · 原生 SPA"]
-        SPA["public/index.html\napp.js · styles.css"]
-    end
-    subgraph App["Fastify 5 单体 · Node 24"]
-        Hooks["安全头 / 来源校验\n会话 / 限流 / 指标 / Trace ID"]
-        API["REST API\n/auth · /activities · /orders\n/admin · /health · /metrics"]
-        Svc["FlashSaleService\n交易与运营领域逻辑"]
-        Sweep["后台过期扫描器"]
-        Metrics["MetricsCollector\nprom-client"]
-    end
-    DB[("SQLite WAL\n约束 + 事务 + 索引")]
-    Logs["Pino JSON 日志\nstdout"]
-    Prom["Prometheus\n抓取 /metrics · 规则评估"]
-    AM["Alertmanager\nWebhook 路由"]
-    Graf["Grafana\n预置看板"]
+![FLASHDROP 系统架构图](docs/assets/architecture/system-architecture.png)
 
-    SPA -->|HTTP JSON / Cookie| Hooks --> API --> Svc --> DB
-    Sweep --> DB
-    API --> Metrics
-    Svc -.观察者回调.-> Metrics
-    Hooks --> Logs
-    Prom -->|GET /metrics| Metrics
-    Prom --> AM
-    Graf --> Prom
-```
+> 架构图源文件：[SVG](docs/assets/architecture/system-architecture.svg) · [PNG](docs/assets/architecture/system-architecture.png)。图中展示客户端与验收端 → Fastify 接入层 → 核心领域层 → SQLite 数据一致性层的主链路，以及日志、Prometheus 指标、审计快照、Grafana 看板与 Alertmanager 告警闭环；文字版说明与使用场景见[产品功能使用文档第 1 节](docs/产品功能使用文档.md#1-产品定位与系统架构)。
 
 核心模块：
 
@@ -109,6 +90,9 @@ flowchart LR
 | `public/*` | 不依赖框架的中文响应式 SPA 与本地 SVG 商品图 |
 | `server/scripts/stress.ts` | 隔离临时库 + 随机端口 + keep-alive 客户端压测 |
 | `scripts/e2e.mjs` | 真实 Chrome/Edge 操作与截图验收 |
+| `scripts/capture-manual.mjs` | 主流程 21 张 + 短 TTL 过期态 2 张产品使用说明截图 |
+| `scripts/render-architecture.mjs` | 将架构 SVG 用真实 Chrome 导出为 2× 高清 PNG |
+| `docs/产品功能使用文档.md` | 图文产品功能使用说明（23 张操作截图、口径、提示、边界） |
 | `observability/*` | Prometheus、Alertmanager、Grafana 配置与看板 |
 
 ## 业务口径
@@ -177,6 +161,18 @@ docker compose -f docker-compose.observability.yml up -d
 
 更多截图在 `docs/assets/screenshots/`，由 `npm run test:e2e` 在隔离临时库真实操作后生成。
 
+## 产品功能使用文档
+
+完整图文说明书：[docs/产品功能使用文档.md](docs/产品功能使用文档.md)，包含系统架构图、页面入口与角色、商城浏览、注册登录、确认抢购、待支付/支付/过期订单、运营台口径、实时可观测、新建活动同步、移动端、常见提示与复现方式。
+
+| 确认抢购：数量步进与应付金额 | 运营台：实时可观测与审计 |
+| --- | --- |
+| ![确认抢购弹窗](docs/assets/manual/05-buy-confirm-quantity2.png) | ![创建活动后的实时可观测与审计](docs/assets/manual/16-observability-audit.png) |
+| **支付成功回执** | **移动端登录底部面板** |
+| ![模拟支付成功回执](docs/assets/manual/08-payment-success.png) | ![移动端登录弹窗](docs/assets/manual/20-mobile-auth.png) |
+
+23 张截图均在独立临时数据库与随机端口上由真实 Chrome 操作生成，操作覆盖注册、演示买家登录、2 件抢购、稍后支付、订单页支付、买家越权访问运营台、切换管理员、查看可观测面板、新建 ¥123.45 限量 15 件活动并同步首页、桌面与移动端布局，以及短 TTL 场景的过期订单列表与详情；捕获步骤与零错误结果见 [manual-capture-main.json](docs/evidence/manual-capture-main.json) 与 [manual-capture-expired.json](docs/evidence/manual-capture-expired.json)。
+
 ## 测试与验收
 
 ```powershell
@@ -211,8 +207,11 @@ $env:BASE_URL = 'http://127.0.0.1:3100'; npm run test:e2e
 ## 文档索引
 
 - [docs/API.md](docs/API.md)：接口契约、错误码、curl 示例、配置变量
+- [docs/产品功能使用文档.md](docs/产品功能使用文档.md)：图文产品功能使用说明、架构图解释、23 张操作截图与复现方式
 - [docs/observability.md](docs/observability.md)：指标/日志/追踪/审计/告警/看板与排障手册
 - [docs/verification.md](docs/verification.md)：实测命令、结果、环境与未验证边界
+- [docs/assets/architecture/system-architecture.svg](docs/assets/architecture/system-architecture.svg) · [system-architecture.png](docs/assets/architecture/system-architecture.png)：系统架构图矢量源与高清导出
 - [docs/superpowers/specs/2026-12-20-flashdrop-design.md](docs/superpowers/specs/2026-12-20-flashdrop-design.md)：本次设计取舍
 - [docs/superpowers/plans/2026-12-20-flashdrop-implementation.md](docs/superpowers/plans/2026-12-20-flashdrop-implementation.md)：实施计划
 - [stress-report.json](docs/evidence/stress-report.json) · [e2e-report.json](docs/evidence/e2e-report.json) · [prometheus-live-check.json](docs/evidence/prometheus-live-check.json)
+- [manual-capture-main.json](docs/evidence/manual-capture-main.json) · [manual-capture-expired.json](docs/evidence/manual-capture-expired.json)：使用说明截图捕获记录

@@ -13,6 +13,7 @@
     currentOrder: null,
     createDraft: null,
     pendingBuyId: null,
+    openAuthAfterRoute: false,
     polling: false,
     countdownRefreshScheduled: false,
     lastExpiryRefreshAt: 0,
@@ -596,7 +597,8 @@
     }
   }
 
-  async function handleLogout() {
+  async function handleLogout(options = {}) {
+    const navigate = options.navigate !== false;
     try {
       await api('/api/auth/logout', { method: 'POST', body: {} });
     } catch (error) {
@@ -611,10 +613,12 @@
     closeModal();
     renderNav();
     toast('已安全退出');
-    if (state.route !== 'home') {
-      window.location.hash = '#/';
-    } else {
-      await loadHome(true);
+    if (navigate) {
+      if (state.route !== 'home') {
+        window.location.hash = '#/';
+      } else {
+        await loadHome(true);
+      }
     }
     return true;
   }
@@ -734,8 +738,9 @@
   }
 
   function findOrder(orderNo) {
-    if (state.currentOrder && state.currentOrder.orderNo === orderNo) return state.currentOrder;
-    return state.orders.find((order) => order.orderNo === orderNo) || null;
+    const listed = state.orders.find((order) => order.orderNo === orderNo);
+    if (listed) return listed;
+    return state.currentOrder && state.currentOrder.orderNo === orderNo ? state.currentOrder : null;
   }
 
   function renderPaidReceipt(order, replayed) {
@@ -757,7 +762,7 @@
       </div>
       <p class="receipt-note">这是本地模拟支付，不会调用真实支付渠道，也不会产生真实扣款。订单状态已由服务端确认。</p>
       <div class="modal-actions">
-        <a class="btn btn-primary btn-lg" href="#/orders">查看我的订单</a>
+        <a class="btn btn-primary btn-lg" href="#/orders" data-action="go-orders">查看我的订单</a>
         <button type="button" class="btn btn-ghost" data-action="close-modal">继续逛逛</button>
       </div>`;
   }
@@ -1430,6 +1435,10 @@
     renderNav();
     window.scrollTo({ top: 0, behavior: 'auto' });
     await loadRoute(false);
+    if (state.openAuthAfterRoute) {
+      state.openAuthAfterRoute = false;
+      openAuthModal('login');
+    }
   }
 
   function updateCountdowns() {
@@ -1486,9 +1495,15 @@
         break;
       case 'switch-account': {
         target.disabled = true;
-        const done = await handleLogout();
-        if (done) openAuthModal('login');
-        else target.disabled = false;
+        const done = await handleLogout({ navigate: false });
+        if (!done) {
+          target.disabled = false;
+        } else if (state.route === 'home') {
+          openAuthModal('login');
+        } else {
+          state.openAuthAfterRoute = true;
+          window.location.hash = '#/';
+        }
         break;
       }
       case 'close-modal':
@@ -1514,6 +1529,12 @@
         break;
       case 'open-order-detail':
         openOrderDetail(String(target.dataset.orderNo || ''));
+        break;
+      case 'go-orders':
+        if (state.route === 'orders') {
+          closeModal();
+          await loadOrders(true);
+        }
         break;
       case 'create-activity':
         openCreateActivityModal();

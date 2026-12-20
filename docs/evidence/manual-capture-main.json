@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "mode": "main",
+  "generatedAt": "2026-12-20T11:09:35.740Z",
+  "command": "CAPTURE_MODE=main npm run capture:manual",
+  "baseUrl": "http://127.0.0.1:3200",
+  "passed": true,
+  "environment": {
+    "browser": "159.0.8154.60",
+    "node": "v24.22.3",
+    "platform": "win32",
+    "desktop": "1440x1000",
+    "mobile": "390x844"
+  },
+  "checks": 12,
+  "checksPassed": 12,
+  "steps": [
+    {
+      "name": "桌面首页与活动区块",
+      "passed": true,
+      "durationMs": 1613
+    },
+    {
+      "name": "登录弹窗、注册成功与退出",
+      "passed": true,
+      "durationMs": 1135
+    },
+    {
+      "name": "演示买家一键登录",
+      "passed": true,
+      "durationMs": 705
+    },
+    {
+      "name": "确认抢购：步进数量 2 件并锁定订单",
+      "passed": true,
+      "durationMs": 7578
+    },
+    {
+      "name": "稍后支付：待支付订单出现在我的订单",
+      "passed": true,
+      "durationMs": 458
+    },
+    {
+      "name": "从订单页继续支付并获得回执",
+      "passed": true,
+      "durationMs": 3855
+    },
+    {
+      "name": "买家访问运营台被服务端权限门槛拦截",
+      "passed": true,
+      "durationMs": 863
+    },
+    {
+      "name": "运营台：成交口径与实时可观测面板",
+      "passed": true,
+      "durationMs": 4263
+    },
+    {
+      "name": "运营管理员新建秒杀活动并写入审计",
+      "passed": true,
+      "durationMs": 4676
+    },
+    {
+      "name": "新活动实时同步到商城即将开场",
+      "passed": true,
+      "durationMs": 736
+    },
+    {
+      "name": "移动端 390×844 首页与全页无横向溢出",
+      "passed": true,
+      "durationMs": 695
+    },
+    {
+      "name": "移动端登录底部面板与运营台",
+      "passed": true,
+      "durationMs": 7101
+    }
+  ],
+  "observed": {
+    "orderNo": "FS-20261220-7CB632A290",
+    "expiredOrderNo": null,
+    "activityId": "6",
+    "registeredEmail": "xingye@example.com"
+  },
+  "screenshots": [
+    {
+      "name": "01-home-hero.png",
+      "path": "docs/assets/manual/01-home-hero.png"
+    },
+    {
+      "name": "02-home-full.png",
+      "path": "docs/assets/manual/02-home-full.png"
+    },
+    {
+      "name": "03-auth-login.png",
+      "path": "docs/assets/manual/03-auth-login.png"
+    },
+    {
+      "name": "04-auth-register-filled.png",
+      "path": "docs/assets/manual/04-auth-register-filled.png"
+    },
+    {
+      "name": "05-buy-confirm-quantity2.png",
+      "path": "docs/assets/manual/05-buy-confirm-quantity2.png"
+    },
+    {
+      "name": "06-order-pending.png",
+      "path": "docs/assets/manual/06-order-pending.png"
+    },
+    {
+      "name": "07-orders-pending.png",
+      "path": "docs/assets/manual/07-orders-pending.png"
+    },
+    {
+      "name": "08-payment-success.png",
+      "path": "docs/assets/manual/08-payment-success.png"
+    },
+    {
+      "name": "09-orders-paid.png",
+      "path": "docs/assets/manual/09-orders-paid.png"
+    },
+    {
+      "name": "10-admin-forbidden.png",
+      "path": "docs/assets/manual/10-admin-forbidden.png"
+    },
+    {
+      "name": "11-admin-overview.png",
+      "path": "docs/assets/manual/11-admin-overview.png"
+    },
+    {
+      "name": "12-admin-full.png",
+      "path": "docs/assets/manual/12-admin-full.png"
+    },
+    {
+      "name": "13-observability-panel.png",
+      "path": "docs/assets/manual/13-observability-panel.png"
+    },
+    {
+      "name": "14-create-activity-form.png",
+      "path": "docs/assets/manual/14-create-activity-form.png"
+    },
+    {
+      "name": "15-admin-after-create.png",
+      "path": "docs/assets/manual/15-admin-after-create.png"
+    },
+    {
+      "name": "16-observability-audit.png",
+      "path": "docs/assets/manual/16-observability-audit.png"
+    },
+    {
+      "name": "17-home-new-activity.png",
+      "path": "docs/assets/manual/17-home-new-activity.png"
+    },
+    {
+      "name": "18-mobile-home.png",
+      "path": "docs/assets/manual/18-mobile-home.png"
+    },
+    {
+      "name": "19-mobile-full.png",
+      "path": "docs/assets/manual/19-mobile-full.png"
+    },
+    {
+      "name": "20-mobile-auth.png",
+      "path": "docs/assets/manual/20-mobile-auth.png"
+    },
+    {
+      "name": "21-mobile-admin.png",
+      "path": "docs/assets/manual/21-mobile-admin.png"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "error": null
+}

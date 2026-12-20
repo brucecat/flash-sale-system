@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "mode": "expired",
+  "generatedAt": "2026-12-20T11:06:30.606Z",
+  "command": "CAPTURE_MODE=expired npm run capture:manual",
+  "baseUrl": "http://127.0.0.1:3201",
+  "passed": true,
+  "environment": {
+    "browser": "159.0.8154.60",
+    "node": "v24.22.3",
+    "platform": "win32",
+    "desktop": "1440x1000",
+    "mobile": "390x844"
+  },
+  "checks": 3,
+  "checksPassed": 3,
+  "steps": [
+    {
+      "name": "过期演示前置：登录并锁定 1 件咖啡订单",
+      "passed": true,
+      "durationMs": 1999
+    },
+    {
+      "name": "等待短 TTL 到期：订单列表自动变为已过期",
+      "passed": true,
+      "durationMs": 3333
+    },
+    {
+      "name": "过期订单详情：库存已释放且不可支付",
+      "passed": true,
+      "durationMs": 235
+    }
+  ],
+  "observed": {
+    "orderNo": null,
+    "expiredOrderNo": "FS-20261220-09BF41E121",
+    "activityId": null,
+    "registeredEmail": null
+  },
+  "screenshots": [
+    {
+      "name": "22-order-expired-list.png",
+      "path": "docs/assets/manual/22-order-expired-list.png"
+    },
+    {
+      "name": "23-order-expired-modal.png",
+      "path": "docs/assets/manual/23-order-expired-modal.png"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "error": null
+}
